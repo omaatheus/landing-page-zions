@@ -1,19 +1,122 @@
-'use client';
+"use client";
 
-import React, { useState } from 'react';
-import { Input } from '../ui/Input';
-import { Button } from '../ui/Button';
-import { THEME } from '@/constants/theme';
-import { hexToRgba } from '@/utils/functions';
+import React, { useState } from "react";
+import {
+  ArrowRight,
+  CircleAlert,
+  Database,
+  Gauge,
+  HardDrive,
+  Network,
+  Printer,
+  Radio,
+  RotateCcw,
+  Server,
+  ShieldCheck,
+  Video,
+  type LucideIcon,
+} from "lucide-react";
+import { Input } from "@/components/ui/Input";
+import { Button, ButtonLink } from "@/components/ui/Button";
+import { SectionHeading } from "@/components/ui/Section";
+import { whatsappLink } from "@/constants/site";
+import { cn } from "@/lib/utils";
 
-// Technical corner accent for decoration
-const TechCorner = ({ className = '' }: { className?: string }) => (
-  <div className={`absolute w-2.5 h-2.5 border-zionsCyan/20 transition-colors duration-300 group-hover:border-zionsCyan/80 z-20 pointer-events-none ${className}`} />
-);
+const PLANS = [
+  { key: "p1", label: "1 dia de retenção" },
+  { key: "p3", label: "3 dias de retenção" },
+  { key: "p7", label: "7 dias de retenção" },
+  { key: "p15", label: "15 dias de retenção" },
+  { key: "p30", label: "30 dias de retenção" },
+] as const;
+
+const RECOMMENDATIONS: { title: string; text: string; icon: LucideIcon }[] = [
+  {
+    title: "Sistema operacional",
+    text: "Servidor dedicado com Ubuntu 22.04 ou 24.04 LTS.",
+    icon: Server,
+  },
+  {
+    title: "Rede e segurança",
+    text: "O Ubuntu Host deve ter um firewall (UFW) restritivo. Apenas a VM de Streaming deve ter exposição direta via Bridge ou Port Forwarding (IP público). Recomenda-se criar uma Virtual Bridge (br0) para a VM de Streaming e uma rede NAT/Internal para comunicação entre K8s e Banco de Dados.",
+    icon: ShieldCheck,
+  },
+  {
+    title: "Portas (VM 02)",
+    text: "Web (80, 443), Streaming RTMP (1935, 1936), RTSP/Media (8554), STUN/TURN WebRTC (3478).",
+    icon: Network,
+  },
+  {
+    title: "Armazenamento (I/O)",
+    text: "Para o Kubernetes e o Banco de Dados, usar discos NVMe em RAID 1 para não gargalar a VM principal.",
+    icon: HardDrive,
+  },
+  {
+    title: "Performance",
+    text: "Manter o CPU Pinning ativado no Hypervisor para evitar latência.",
+    icon: Gauge,
+  },
+];
+
+const cardClass =
+  "rounded-3xl border border-white/[0.08] bg-gradient-to-b from-white/[0.05] to-white/[0.015] p-6 backdrop-blur-sm md:p-8";
+
+type Stat = { label: string; value: React.ReactNode; highlight?: boolean };
+
+function VmCard({
+  code,
+  name,
+  role,
+  icon: Icon,
+  stats,
+  note,
+}: {
+  code: string;
+  name: string;
+  role: string;
+  icon: LucideIcon;
+  stats: Stat[];
+  note?: string;
+}) {
+  return (
+    <article className="rounded-2xl bg-white/[0.03] p-5 md:p-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-brand-500/10 text-brand-300 ring-1 ring-brand-400/20">
+            <Icon className="size-5" aria-hidden />
+          </span>
+          <div>
+            <p className="text-sm text-brand-300">{code}</p>
+            <h4 className="text-lg font-semibold leading-tight">{name}</h4>
+          </div>
+        </div>
+        <span className="rounded-full bg-brand-500/10 px-3 py-1 text-xs font-medium text-brand-200">{role}</span>
+      </div>
+
+      <dl className="mt-5 grid grid-cols-3 gap-2.5">
+        {stats.map((stat) => (
+          <div key={stat.label} className="rounded-xl bg-navy-950/60 px-3 py-3 sm:px-4">
+            <dt className="text-xs text-slate-400">{stat.label}</dt>
+            <dd
+              className={cn(
+                "mt-1 text-base font-semibold tabular-nums sm:text-lg",
+                stat.highlight ? "text-brand-300" : "text-white",
+              )}
+            >
+              {stat.value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {note && <p className="mt-4 text-sm leading-relaxed text-slate-400">{note}</p>}
+    </article>
+  );
+}
 
 export const ZeusHardwareCalculator: React.FC = () => {
   // Scenario Inputs State
-  const [camerasInput, setCamerasInput] = useState<string>('500');
+  const [camerasInput, setCamerasInput] = useState<string>("500");
   const [pcts, setPcts] = useState({
     p1: 50,
     p3: 25,
@@ -71,9 +174,7 @@ export const ZeusHardwareCalculator: React.FC = () => {
 
   // Smart lock slider helper: user cannot adjust value to make total exceed 100%
   const handlePlanChange = (key: keyof typeof pcts, value: number) => {
-    const otherSum = Object.entries(pcts)
-      .filter(([k]) => k !== key)
-      .reduce((acc, [_, v]) => acc + v, 0);
+    const otherSum = Object.entries(pcts).reduce((acc, [k, v]) => (k === key ? acc : acc + v), 0);
     const maxAllowed = 100 - otherSum;
     const clamped = Math.max(0, Math.min(maxAllowed, value));
     setPcts((prev) => ({
@@ -83,373 +184,275 @@ export const ZeusHardwareCalculator: React.FC = () => {
   };
 
   const handleExportProposal = () => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== "undefined") {
       window.print();
     }
   };
 
   return (
-    <section id="calculadora-zeus" className="relative w-full bg-transparent py-24 select-text">
-      {/* Global CSS Styles for printing */}
-      <style dangerouslySetInnerHTML={{ __html: `
+    <section id="calculadora-zeus" className="relative w-full py-24 md:py-32">
+      {/* Estilos de impressão: exporta apenas a calculadora */}
+      <style
+        dangerouslySetInnerHTML={{
+          __html: `
         @media print {
-          /* Hide global layouts, navigation and footers */
           header, footer, nav, iframe, .no-print {
             display: none !important;
             visibility: hidden !important;
           }
-          
-          /* Hide all other sections in the landing page */
+
           main > section:not(#calculadora-zeus) {
             display: none !important;
           }
 
           #calculadora-zeus {
-            background-color: #020512 !important;
+            background-color: #000725 !important;
             color: #ffffff !important;
             padding: 0 !important;
             margin: 0 !important;
             border: none !important;
           }
 
-          /* Force browser engines to preserve background color and grid colors */
           * {
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
           }
         }
-      `}} />
-
-      {/* Background Cyber Mesh */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
+      `,
         }}
       />
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-zionsDark to-transparent pointer-events-none z-0" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zionsDark to-transparent pointer-events-none z-0" />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
+      {/* Luz de fundo suave */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute left-1/2 top-40 h-[480px] w-[80%] -translate-x-1/2 rounded-full bg-brand-600/10 blur-[140px] print:hidden"
+      />
 
-        {/* TWO COLUMN INTERACTIVE INTERFACE */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          
-          {/* LEFT COLUMN: PARAMETERS (Hidden on Print) */}
-          <div className="lg:col-span-5 flex flex-col gap-6 bg-zionsBlue/30 border border-zionsCyan/10 p-6 md:p-8 relative no-print">
-            <TechCorner className="top-0 left-0 border-t border-l" />
-            <TechCorner className="top-0 right-0 border-t border-r" />
-            <TechCorner className="bottom-0 left-0 border-b border-l" />
-            <TechCorner className="bottom-0 right-0 border-b border-r" />
+      <div className="relative z-10 mx-auto w-full max-w-7xl px-6 md:px-10">
+        <SectionHeading
+          title="Dimensione sua infraestrutura local"
+          description="Para operações híbridas ou implantações locais de grande porte, use o simulador abaixo para estimar o dimensionamento ideal de hardware para o seu servidor local."
+        />
 
-            <div className="border-b border-zionsCyan/10 pb-4 mb-2 flex items-center justify-between">
-              <h3 className="font-mono text-sm font-bold tracking-wider text-white uppercase">
-                Parâmetros do Cenário
-              </h3>
-              <div className="font-mono text-[8px] text-zionsCyan/50 uppercase tracking-widest">
-                SYS // CALC_PARAMS
-              </div>
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
+          {/* PARÂMETROS (ocultos na impressão) */}
+          <div className={cn(cardClass, "no-print flex flex-col gap-7 lg:col-span-5")}>
+            <div>
+              <h3 className="text-xl font-semibold tracking-tight">Parâmetros do cenário</h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-slate-400">
+                Informe a quantidade de câmeras e como elas se distribuem entre os planos de retenção.
+              </p>
             </div>
 
-            {/* Camera input using custom Input component */}
             <Input
-              label="Quantidade de Câmeras"
+              label="Quantidade de câmeras"
               type="number"
+              inputMode="numeric"
               min="1"
               value={camerasInput}
               onChange={(e) => setCamerasInput(e.target.value)}
-              error={!isCamerasValid ? 'A quantidade mínima de câmeras suportada é 125.' : undefined}
+              error={!isCamerasValid ? "A quantidade mínima de câmeras suportada é 125." : undefined}
               helperText="Insira o número total de canais ativos (mínimo 125)."
-              className="font-mono"
+              leftIcon={<Video className="size-4" aria-hidden />}
+              className="tabular-nums"
             />
 
-            {/* Retention Distribution Sliders */}
-            <div className="flex flex-col gap-4 mt-2">
-              <div className="flex justify-between items-center text-xs font-mono">
-                <span className="text-slate-400">Distribuição de Retenção</span>
-                <span className={`font-bold transition-colors duration-250 ${isPctValid ? 'text-zionsGreen' : 'text-zionsRed'}`}>
-                  Soma: {totalPct}%
+            <div role="group" aria-labelledby="zeus-retention-label" className="flex flex-col gap-5">
+              <div className="flex items-center justify-between gap-3">
+                <span id="zeus-retention-label" className="text-sm font-medium text-slate-300">
+                  Distribuição de retenção
+                </span>
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold tabular-nums transition-colors",
+                    isPctValid ? "bg-emerald-400/10 text-emerald-300" : "bg-red-400/10 text-red-300",
+                  )}
+                  aria-live="polite"
+                >
+                  Total: {totalPct}%
                 </span>
               </div>
 
-              {/* Progress bar representing retention sum */}
-              <div className="w-full h-1 bg-zionsDark border border-zionsCyan/5 relative overflow-hidden">
-                <div 
-                  className={`h-full transition-all duration-300 ${isPctValid ? 'bg-zionsGreen' : 'bg-zionsRed'}`}
+              {/* Barra de soma das porcentagens */}
+              <div
+                className="h-1.5 w-full overflow-hidden rounded-full bg-white/[0.06]"
+                role="progressbar"
+                aria-label="Soma da distribuição de retenção"
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-valuenow={Math.min(totalPct, 100)}
+              >
+                <div
+                  className={cn(
+                    "h-full rounded-full transition-all duration-300",
+                    isPctValid ? "bg-gradient-to-r from-brand-500 to-emerald-400" : "bg-red-400",
+                  )}
                   style={{ width: `${Math.min(totalPct, 100)}%` }}
                 />
               </div>
+              {!isPctValid && (
+                <p className="-mt-2 text-sm text-red-300">
+                  A soma precisa totalizar 100% para calcular o armazenamento.
+                </p>
+              )}
 
-              {/* Plan Sliders */}
-              {[
-                { key: 'p1', label: '1 Dia de Retenção', defaultPct: 50 },
-                { key: 'p3', label: '3 Dias de Retenção', defaultPct: 25 },
-                { key: 'p7', label: '7 Dias de Retenção', defaultPct: 15 },
-                { key: 'p15', label: '15 Dias de Retenção', defaultPct: 7 },
-                { key: 'p30', label: '30 Dias de Retenção', defaultPct: 3 },
-              ].map((plan) => {
-                const planKey = plan.key as keyof typeof pcts;
-                return (
-                  <div key={plan.key} className="flex flex-col gap-2 p-3 bg-zionsBlue/60 border border-zionsCyan/5">
-                    <div className="flex justify-between text-[11px] font-mono">
-                      <span className="text-slate-350">{plan.label}</span>
-                      <span className="text-zionsCyan font-bold">{pcts[planKey]}%</span>
-                    </div>
-                    <div className="flex items-center gap-4">
-                      <input
-                        type="range"
-                        min="0"
-                        max="100"
-                        value={pcts[planKey]}
-                        onChange={(e) => handlePlanChange(planKey, parseInt(e.target.value) || 0)}
-                        className="flex-1 accent-zionsCyan bg-zionsDark h-1 outline-none cursor-pointer"
-                      />
-                      <input
-                        type="number"
-                        min="0"
-                        max="100"
-                        value={pcts[planKey]}
-                        onChange={(e) => handlePlanChange(planKey, Math.max(0, Math.min(100, parseInt(e.target.value) || 0)))}
-                        className="w-16 bg-zionsDark border border-zionsCyan/20 focus:border-zionsCyan focus:ring-1 focus:ring-zionsCyan/35 text-white font-mono text-xs px-2 py-1 text-center"
-                      />
-                    </div>
-                  </div>
-                );
-              })}
+              <ul className="flex flex-col gap-5">
+                {PLANS.map((plan) => {
+                  const planKey = plan.key;
+                  const numberId = `zeus-plan-${plan.key}`;
+                  return (
+                    <li key={plan.key} className="flex flex-col gap-2.5">
+                      <label htmlFor={numberId} className="text-sm text-slate-300">
+                        {plan.label}
+                      </label>
+                      <div className="flex items-center gap-4">
+                        <input
+                          type="range"
+                          min="0"
+                          max="100"
+                          value={pcts[planKey]}
+                          onChange={(e) => handlePlanChange(planKey, parseInt(e.target.value) || 0)}
+                          aria-label={`${plan.label} (%)`}
+                          className="h-1.5 flex-1 cursor-pointer accent-brand-500"
+                        />
+                        <div className="relative">
+                          <input
+                            id={numberId}
+                            type="number"
+                            inputMode="numeric"
+                            min="0"
+                            max="100"
+                            value={pcts[planKey]}
+                            onChange={(e) =>
+                              handlePlanChange(planKey, Math.max(0, Math.min(100, parseInt(e.target.value) || 0)))
+                            }
+                            className="h-10 w-20 rounded-xl border border-white/10 bg-white/[0.04] pl-3 pr-7 text-right text-sm tabular-nums text-white transition-colors hover:border-white/20 focus:border-brand-400 focus:outline-none"
+                          />
+                          <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-sm text-slate-500">
+                            %
+                          </span>
+                        </div>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
 
-              <div className="flex justify-end gap-3 mt-2">
-                <Button 
-                  variant="ghost" 
-                  size="sm" 
-                  onClick={handleResetToDefault}
-                  className="text-[10px]"
-                >
-                  Restaurar Padrão
+              <div className="flex justify-end">
+                <Button variant="ghost" size="sm" onClick={handleResetToDefault}>
+                  <RotateCcw className="size-4" aria-hidden />
+                  Restaurar padrão
                 </Button>
               </div>
             </div>
-
           </div>
 
-          {/* RIGHT COLUMN: CALCULATION RESULTS & RECOMMENDATIONS (Spans 12cols on print) */}
-          <div className="lg:col-span-7 flex flex-col gap-6 print:col-span-12 print:w-full">
-            
-            {/* VM SPECIFICATIONS */}
-            <div className="bg-zionsBlue/30 border border-zionsCyan/10 p-6 md:p-8 relative">
-              <TechCorner className="top-0 left-0 border-t border-l" />
-              <TechCorner className="top-0 right-0 border-t border-r" />
-              <TechCorner className="bottom-0 left-0 border-b border-l" />
-              <TechCorner className="bottom-0 right-0 border-b border-r" />
-
-              <div className="border-b border-zionsCyan/10 pb-4 mb-6 flex items-center justify-between">
-                <h3 className="font-mono text-sm font-bold tracking-wider text-white uppercase">
-                  Topologia de Máquinas Virtuais (VMs)
-                </h3>
-                <div className="flex items-center gap-1.5 font-mono text-[8px] text-zionsCyan/50 uppercase tracking-widest">
-                  <span className="w-1.5 h-1.5 bg-zionsGreen rounded-full animate-pulse" />
-                  STATUS // COMPUTED
-                </div>
+          {/* RESULTADOS (ocupam a página inteira na impressão) */}
+          <div className="flex flex-col gap-6 lg:col-span-7 print:col-span-12 print:w-full">
+            <div className={cardClass}>
+              <div className="mb-6">
+                <h3 className="text-xl font-semibold tracking-tight">Topologia de máquinas virtuais (VMs)</h3>
+                {isCamerasValid && (
+                  <p className="mt-1.5 text-sm text-slate-400">
+                    Dimensionamento recomendado para <span className="tabular-nums text-white">{cameras}</span> câmeras.
+                  </p>
+                )}
               </div>
 
               {!isCamerasValid ? (
-                <div className="flex flex-col items-center justify-center py-10 text-center border border-dashed border-zionsRed/20 bg-zionsRed/5 p-6">
-                  <span className="text-zionsRed text-lg font-mono font-bold uppercase mb-2">ERRO DE PARÂMETRO</span>
-                  <p className="text-slate-400 text-sm max-w-md">
-                    Insira uma quantidade válida de câmeras (mínimo de 125) no formulário ao lado para calcular o dimensionamento do hardware.
+                <div className="flex flex-col items-center justify-center gap-3 rounded-2xl bg-red-500/[0.06] px-6 py-12 text-center">
+                  <CircleAlert className="size-8 text-red-300" aria-hidden />
+                  <p className="text-lg font-semibold text-white">Quantidade de câmeras inválida</p>
+                  <p className="max-w-md text-sm leading-relaxed text-slate-400">
+                    Insira uma quantidade válida de câmeras (mínimo de 125) no formulário ao lado para calcular o
+                    dimensionamento do hardware.
                   </p>
                 </div>
               ) : (
-                <div className="flex flex-col gap-6">
-                  
-                  {/* VM 1: Kubernetes VM */}
-                  <div className="p-4 bg-zionsBlue/50 border border-zionsCyan/10 hover:border-zionsCyan/30 transition-all duration-300 group relative">
-                    <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-zionsCyan/20 pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-zionsCyan/20 pointer-events-none" />
-                    <div className="flex justify-between items-start gap-4 flex-wrap mb-2">
-                      <div>
-                        <span className="font-mono text-[9px] text-zionsCyan font-bold tracking-widest uppercase">VM 01 // CORE SYSTEM</span>
-                        <h4 className="text-white font-mono text-sm font-bold uppercase">VM 01 - K8s Node</h4>
-                      </div>
-                      <div className="font-mono text-[10px] text-zionsYellow bg-zionsYellow/5 border border-zionsYellow/20 px-2 py-0.5 font-bold uppercase shadow-yellow-glow">
-                        Armazenamento Principal
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">CPU</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v1Cores}C / {v1Threads}T</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">RAM</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v1Ram} GB</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">DISCO (K8s)</div>
-                        {isPctValid ? (
-                          <div className="text-zionsCyan font-mono text-sm font-black mt-0.5">{storageTB.toFixed(2)} TB</div>
+                <div className="flex flex-col gap-4">
+                  <VmCard
+                    code="VM 01"
+                    name="K8s Node"
+                    role="Armazenamento principal"
+                    icon={Server}
+                    stats={[
+                      { label: "CPU", value: `${v1Cores}C / ${v1Threads}T` },
+                      { label: "RAM", value: `${v1Ram} GB` },
+                      {
+                        label: "Disco (K8s)",
+                        value: isPctValid ? (
+                          `${storageTB.toFixed(2)} TB`
                         ) : (
-                          <div className="text-zionsYellow font-mono text-[9px] font-bold mt-1.5 animate-pulse uppercase">
-                            [Calculando arranjo de I/O...]
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                    <p className="text-[10px] text-slate-400 font-sans mt-3 font-light leading-relaxed">
-                      * Todos os volumes de gravação de imagens e streams dos planos de retenção são anexados a esta VM.
-                    </p>
-                  </div>
-
-                  {/* VM 2: Streaming VM */}
-                  <div className="p-4 bg-zionsBlue/50 border border-zionsCyan/10 hover:border-zionsCyan/30 transition-all duration-300 group relative">
-                    <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-zionsCyan/20 pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-zionsCyan/20 pointer-events-none" />
-                    <div className="flex justify-between items-start gap-4 flex-wrap mb-2">
-                      <div>
-                        <span className="font-mono text-[9px] text-zionsCyan font-bold tracking-widest uppercase">VM 02 // STREAMING ENG</span>
-                        <h4 className="text-white font-mono text-sm font-bold uppercase">VM 02 - Streaming (nginx)</h4>
-                      </div>
-                      <div className="font-mono text-[10px] text-zionsCyan bg-zionsCyan/5 border border-zionsCyan/20 px-2 py-0.5 font-bold uppercase">
-                        Exposição Externa
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">CPU</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v2Cores}C / {v2Threads}T</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">RAM</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v2Ram} GB</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">DISCO</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v2Disk} GB</div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* VM 3: Database VM */}
-                  <div className="p-4 bg-zionsBlue/50 border border-zionsCyan/10 hover:border-zionsCyan/30 transition-all duration-300 group relative">
-                    <div className="absolute top-0 right-0 w-1.5 h-1.5 border-t border-r border-zionsCyan/20 pointer-events-none" />
-                    <div className="absolute bottom-0 left-0 w-1.5 h-1.5 border-b border-l border-zionsCyan/20 pointer-events-none" />
-                    <div className="flex justify-between items-start gap-4 flex-wrap mb-2">
-                      <div>
-                        <span className="font-mono text-[9px] text-zionsCyan font-bold tracking-widest uppercase">VM 03 // DATABASE NODE</span>
-                        <h4 className="text-white font-mono text-sm font-bold uppercase">VM 03 - Banco de Dados</h4>
-                      </div>
-                      <div className="font-mono text-[10px] text-slate-450 bg-zionsBlue border border-zionsCyan/5 px-2 py-0.5 font-bold uppercase">
-                        Rede Interna
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 mt-4 text-center">
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">CPU</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v3Cores}C / {v3Threads}T</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">RAM</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v3Ram} GB</div>
-                      </div>
-                      <div className="bg-zionsDark/60 p-2.5 border border-zionsCyan/5">
-                        <div className="text-[10px] font-mono text-slate-500 uppercase">DISCO</div>
-                        <div className="text-white font-mono text-sm font-black mt-0.5">{v3Disk} GB</div>
-                      </div>
-                    </div>
-                  </div>
-
+                          <span className="text-sm font-normal text-slate-400">Ajuste para 100%</span>
+                        ),
+                        highlight: isPctValid,
+                      },
+                    ]}
+                    note="Todos os volumes de gravação de imagens e streams dos planos de retenção são anexados a esta VM."
+                  />
+                  <VmCard
+                    code="VM 02"
+                    name="Streaming (nginx)"
+                    role="Exposição externa"
+                    icon={Radio}
+                    stats={[
+                      { label: "CPU", value: `${v2Cores}C / ${v2Threads}T` },
+                      { label: "RAM", value: `${v2Ram} GB` },
+                      { label: "Disco", value: `${v2Disk} GB` },
+                    ]}
+                  />
+                  <VmCard
+                    code="VM 03"
+                    name="Banco de dados"
+                    role="Rede interna"
+                    icon={Database}
+                    stats={[
+                      { label: "CPU", value: `${v3Cores}C / ${v3Threads}T` },
+                      { label: "RAM", value: `${v3Ram} GB` },
+                      { label: "Disco", value: `${v3Disk} GB` },
+                    ]}
+                  />
                 </div>
               )}
             </div>
 
-            {/* RECOMMENDATIONS & TOPOLOGY INFO */}
-            <div className="bg-zionsBlue/30 border border-zionsCyan/10 p-6 md:p-8 relative">
-              <TechCorner className="top-0 left-0 border-t border-l" />
-              <TechCorner className="top-0 right-0 border-t border-r" />
-              <TechCorner className="bottom-0 left-0 border-b border-l" />
-              <TechCorner className="bottom-0 right-0 border-b border-r" />
-
-              <div className="border-b border-zionsCyan/10 pb-4 mb-4 flex items-center justify-between">
-                <h3 className="font-mono text-sm font-bold tracking-wider text-white uppercase">
-                  Recomendações e Topologia
-                </h3>
-                <div className="font-mono text-[8px] text-zionsCyan/50 uppercase tracking-widest">
-                  MANUAL // SPEC_SHEET
-                </div>
-              </div>
-
-              <div className="flex flex-col gap-4 text-xs font-sans text-slate-400 leading-relaxed font-light">
-                
-                {/* OS */}
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1.5 h-1.5 bg-zionsYellow rounded-none" />
-                  <div>
-                    <strong className="text-white font-mono uppercase tracking-wide text-[10px]">SO: </strong>
-                    Servidor dedicado com Ubuntu 22.04 ou 24.04 LTS.
-                  </div>
-                </div>
-
-                {/* Network & Security */}
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1.5 h-1.5 bg-zionsYellow rounded-none" />
-                  <div>
-                    <strong className="text-white font-mono uppercase tracking-wide text-[10px]">Rede e Segurança: </strong>
-                    O Ubuntu Host deve ter um firewall (UFW) restritivo. Apenas a VM de Streaming deve ter exposição direta via Bridge ou Port Forwarding (IP Público). Recomenda-se criar uma Virtual Bridge (br0) para a VM de Streaming e uma rede NAT/Internal para comunicação entre K8s e Banco de Dados.
-                  </div>
-                </div>
-
-                {/* Ports */}
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1.5 h-1.5 bg-zionsYellow rounded-none" />
-                  <div>
-                    <strong className="text-white font-mono uppercase tracking-wide text-[10px]">Portas (VM 02): </strong>
-                    Web (80, 443), Streaming RTMP (1935, 1936), RTSP/Media (8554), STUN/TURN WebRTC (3478).
-                  </div>
-                </div>
-
-                {/* IO Storage */}
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1.5 h-1.5 bg-zionsYellow rounded-none" />
-                  <div>
-                    <strong className="text-white font-mono uppercase tracking-wide text-[10px]">Armazenamento (I/O): </strong>
-                    Para o Kubernetes e o Banco de Dados, usar discos NVMe em RAID 1 para não gargalar a VM principal.
-                  </div>
-                </div>
-
-                {/* Performance */}
-                <div className="flex gap-2">
-                  <div className="mt-1 flex-shrink-0 w-1.5 h-1.5 bg-zionsYellow rounded-none" />
-                  <div>
-                    <strong className="text-white font-mono uppercase tracking-wide text-[10px]">Performance: </strong>
-                    Manter o CPU Pinning ativado no Hypervisor para evitar latência.
-                  </div>
-                </div>
-
-              </div>
+            <div className={cardClass}>
+              <h3 className="mb-6 text-xl font-semibold tracking-tight">Recomendações e topologia</h3>
+              <ul className="flex flex-col gap-5">
+                {RECOMMENDATIONS.map(({ title, text, icon: Icon }) => (
+                  <li key={title} className="flex gap-4">
+                    <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-brand-500/10 text-brand-300">
+                      <Icon className="size-4" aria-hidden />
+                    </span>
+                    <p className="text-sm leading-relaxed text-slate-400">
+                      <strong className="block font-semibold text-white">{title}</strong>
+                      {text}
+                    </p>
+                  </li>
+                ))}
+              </ul>
             </div>
 
-            {/* EXPORT PROPOSAL BUTTON (Hidden on Print) */}
             {isCamerasValid && (
-              <div className="flex justify-end mt-2 no-print">
-                <Button 
-                  variant="solid" 
-                  size="md" 
-                  onClick={handleExportProposal}
-                  className="w-full sm:w-auto"
+              <div className="no-print flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+                <ButtonLink
+                  href={whatsappLink(
+                    `Olá! Usei a calculadora do Zeus Vision para ${cameras} câmeras e gostaria de falar com um especialista sobre a infraestrutura local.`,
+                  )}
+                  variant="outline"
+                  size="md"
                 >
-                  Exportar Proposta de Infraestrutura
+                  Falar com um especialista
+                  <ArrowRight className="size-4" aria-hidden />
+                </ButtonLink>
+                <Button variant="secondary" size="md" onClick={handleExportProposal}>
+                  <Printer className="size-4" aria-hidden />
+                  Exportar proposta de infraestrutura
                 </Button>
               </div>
             )}
-
           </div>
-
         </div>
-
       </div>
     </section>
   );

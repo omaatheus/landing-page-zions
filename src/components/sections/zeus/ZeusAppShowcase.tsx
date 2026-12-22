@@ -1,123 +1,85 @@
-'use client';
+import React from "react";
+import { ArrowRight, MonitorSmartphone, Palette, Smartphone } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { Highlight, Section } from "@/components/ui/Section";
+import { Reveal } from "@/components/ui/Reveal";
+import { IPhoneMockup } from "@/components/ui/IPhoneMockup";
+import { ZeusAppScreen } from "./ZeusAppScreen";
+import { whatsappLink } from "@/constants/site";
 
-import React from 'react';
-import Image from 'next/image';
-import { THEME } from '@/constants/theme';
-import { hexToRgba } from '@/utils/functions';
-
-const TechCorner = ({ className = '' }: { className?: string }) => (
-  <div className={`absolute w-3.5 h-3.5 border-zionsCyan/35 transition-colors duration-300 group-hover:border-zionsCyan z-20 pointer-events-none ${className}`} />
-);
+const PLATFORMS = [
+  { label: "iOS e Android", icon: Smartphone },
+  { label: "Painel web", icon: MonitorSmartphone },
+  { label: "Cores e logotipo próprios", icon: Palette },
+];
 
 export const ZeusAppShowcase: React.FC = () => {
   return (
-    <section className="relative w-full bg-transparent py-24 select-text">
-      {/* Background decoration */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-        }}
-      />
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-zionsDark to-transparent pointer-events-none z-0" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zionsDark to-transparent pointer-events-none z-0" />
+    <Section id="whitelabel">
+      <Reveal>
+        <div className="relative isolate overflow-hidden rounded-3xl border border-white/[0.08] bg-gradient-to-br from-navy-800/70 via-navy-900/60 to-navy-950 px-6 py-12 sm:px-10 md:px-14 lg:py-16">
+          {/* Luzes da marca */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -right-24 top-1/2 -z-10 size-[520px] -translate-y-1/2 rounded-full bg-brand-500/25 blur-[120px]"
+          />
+          <div
+            aria-hidden
+            className="pointer-events-none absolute -left-32 -top-32 -z-10 size-[380px] rounded-full bg-brand-700/20 blur-[120px]"
+          />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
-        {/* Whitelabel Showcase Banner Card */}
-        <div className="group relative bg-zionsBlue/30 border border-zionsCyan/15 p-8 md:p-12 lg:p-16 overflow-hidden">
-          {/* Tech corners */}
-          <TechCorner className="top-0 left-0 border-t border-l" />
-          <TechCorner className="top-0 right-0 border-t border-r" />
-          <TechCorner className="bottom-0 left-0 border-b border-l" />
-          <TechCorner className="bottom-0 right-0 border-b border-r" />
-
-          {/* Graphical side elements (Precise Tech Lines) */}
-          <div className="absolute top-1/2 -translate-y-1/2 left-0 w-[1px] h-32 bg-zionsCyan/20 pointer-events-none" />
-          <div className="absolute top-1/2 -translate-y-1/2 right-0 w-[1px] h-32 bg-zionsCyan/20 pointer-events-none" />
-
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
-            
-            {/* Left side text info */}
-            <div className="lg:col-span-7 flex flex-col items-start text-left">
-              <span className="px-3 py-1 font-mono text-[9px] font-black tracking-widest bg-zionsYellow text-zionsDark uppercase mb-6 shadow-yellow-glow">
-                100% PERSONALIZÁVEL
-              </span>
-              
-              <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 font-sans leading-tight">
-                Sua marca, <span className="text-zionsCyan">nossa tecnologia</span>.
+          <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+            <div className="flex flex-col items-start lg:col-span-7">
+              <h2 className="text-3xl font-semibold leading-[1.1] tracking-tight sm:text-4xl md:text-5xl">
+                Sua marca, <Highlight>nossa tecnologia</Highlight>.
               </h2>
 
-              <p className="text-slate-350 font-sans font-light leading-relaxed text-sm sm:text-base mb-8 max-w-2xl">
-                O Zeus Vision é uma plataforma completa e totalmente **Whitelabel**. Customize o aplicativo móvel com a sua própria identidade visual, cores e logotipo da sua empresa. Entregue um produto exclusivo para seus clientes e colaboradores com segurança avançada em nuvem.
+              <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 md:text-lg">
+                O Zeus Vision é uma plataforma completa e totalmente{" "}
+                <strong className="font-semibold text-white">whitelabel</strong>. Customize o aplicativo móvel com a
+                identidade visual, as cores e o logotipo da sua empresa. Seus clientes assistem às câmeras ao vivo e
+                acessam as gravações direto pelo celular, com segurança avançada em nuvem.
               </p>
 
-              {/* Leak Tech Buttons for stores */}
-              <div className="flex flex-wrap gap-4 w-full sm:w-auto">
-                {/* App Store */}
-                <a 
-                  href="#" 
-                  onClick={(e) => e.preventDefault()}
-                  className="flex items-center gap-3 px-5 py-3 border border-zionsCyan/30 text-zionsCyan bg-transparent font-mono text-xs uppercase tracking-wider hover:border-zionsCyan hover:bg-zionsCyan/15 transition-all duration-300 select-none cursor-pointer"
-                >
-                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 4.17c.66-.81 1.11-1.93.99-3.06-1 .04-2.2.67-2.92 1.49-.62.69-1.16 1.84-1.01 2.96 1.1.09 2.22-.57 2.94-1.39z"/>
-                  </svg>
-                  <span>App Store</span>
-                </a>
+              <ul className="mt-8 flex flex-wrap gap-2.5">
+                {PLATFORMS.map(({ label, icon: Icon }) => (
+                  <li
+                    key={label}
+                    className="inline-flex items-center gap-2 rounded-full bg-white/[0.06] px-4 py-2 text-sm text-slate-200"
+                  >
+                    <Icon className="size-4 text-brand-300" aria-hidden />
+                    {label}
+                  </li>
+                ))}
+              </ul>
 
-                {/* Google Play */}
-                <a 
-                  href="#" 
-                  onClick={(e) => e.preventDefault()}
-                  className="flex items-center gap-3 px-5 py-3 border border-zionsCyan/30 text-zionsCyan bg-transparent font-mono text-xs uppercase tracking-wider hover:border-zionsCyan hover:bg-zionsCyan/15 transition-all duration-300 select-none cursor-pointer"
-                >
-                  <svg className="w-5 h-5 fill-current" viewBox="0 0 24 24">
-                    <path d="M5.25 3.75a.75.75 0 00-.75.75v15a.75.75 0 001.35.45l11-8a.75.75 0 000-1.1l-11-8a.75.75 0 00-.6-.1zM6 6.3l8.52 6.2L6 18.7V6.3z"/>
-                  </svg>
-                  <span>Google Play</span>
-                </a>
-              </div>
-
+              <ButtonLink
+                href={whatsappLink(
+                  "Olá! Gostaria de conhecer o aplicativo whitelabel do Zeus Vision com a minha marca.",
+                )}
+                variant="secondary"
+                size="lg"
+                className="mt-10 w-full sm:w-auto"
+              >
+                Quero o app com a minha marca
+                <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" aria-hidden />
+              </ButtonLink>
             </div>
 
-            {/* Right side phone mockup placeholder */}
-            <div className="lg:col-span-5 flex justify-center relative w-full h-[400px] md:h-[460px]">
-              <div className="relative w-[240px] h-full bg-zionsDark border border-zionsCyan/10 rounded-sm overflow-hidden group-hover:border-zionsCyan/35 transition-colors duration-300">
-                <Image
-                  src="/assets/images/zeus-app-mockup.png"
-                  alt="Aplicativo Whitelabel Zeus Vision"
-                  fill
-                  sizes="240px"
-                  className="object-cover object-top opacity-85 group-hover:opacity-100 transition-opacity duration-300"
-                />
-                <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zionsDark/90 via-zionsDark/30 to-transparent z-10 pointer-events-none" />
-                
-                {/* HUD scanning overlay grid lines */}
-                <div 
-                  className="absolute inset-0 opacity-5 pointer-events-none z-10"
-                  style={{
-                    backgroundImage: `
-                      linear-gradient(to right, ${THEME.colors.zionsCyan} 1px, transparent 1px),
-                      linear-gradient(to bottom, ${THEME.colors.zionsCyan} 1px, transparent 1px)
-                    `,
-                    backgroundSize: '10px 10px',
-                  }}
-                />
-              </div>
-
-              {/* Decorative HUD bracket around mockup */}
-              <div className="absolute -inset-4 border border-zionsCyan/5 pointer-events-none rounded-none max-w-[280px] mx-auto h-[calc(100%+32px)]" />
+            <div className="relative flex justify-center lg:col-span-5">
+              <div
+                aria-hidden
+                className="absolute left-1/2 top-1/2 -z-10 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-500/30 blur-[90px]"
+              />
+              <figure aria-label="Exemplo de app whitelabel do Zeus Vision: câmeras ao vivo e gravações">
+                <IPhoneMockup className="w-[270px] sm:w-[290px]">
+                  <ZeusAppScreen />
+                </IPhoneMockup>
+              </figure>
             </div>
-
           </div>
         </div>
-
-      </div>
-    </section>
+      </Reveal>
+    </Section>
   );
 };

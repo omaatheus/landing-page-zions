@@ -1,267 +1,208 @@
-'use client';
+"use client";
 
-import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { Button } from '../ui/Button';
-import Image from 'next/image';
-
-
-// Icon for the logo representing computer vision / scanner
-const LogoIcon = () => (
-  <Image 
-    src="/assets/images/zions-logo.png" 
-    alt="Zions Vision Logo" 
-    width={120} 
-    height={120} 
-  />
-);
-
-// Chevron Icon for dropdown
-const ChevronDownIcon = ({ className = 'w-4 h-4' }: { className?: string }) => (
-  <svg 
-    className={className} 
-    fill="none" 
-    viewBox="0 0 24 24" 
-    stroke="currentColor" 
-    strokeWidth="2.5"
-  >
-    <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
-  </svg>
-);
-
-// Menu Toggle Hamburger/Close Icon
-const MenuIcon = ({ isOpen }: { isOpen: boolean }) => (
-  <svg 
-    className="w-6 h-6" 
-    fill="none" 
-    viewBox="0 0 24 24" 
-    stroke="currentColor" 
-    strokeWidth="2"
-  >
-    {isOpen ? (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-    ) : (
-      <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-    )}
-  </svg>
-);
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import Image from "next/image";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowUpRight, ChevronDown, Menu, X } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { NAV_LINKS, SITE, SOLUTIONS } from "@/constants/site";
+import { cn } from "@/lib/utils";
 
 export const Navbar: React.FC = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isSolutionsOpen, setIsSolutionsOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [solutionsOpen, setSolutionsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
-  // Monitor scrolling to add solid background and bottom border
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
-    };
-
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Close dropdown on click outside
+  // Fecha o dropdown ao clicar fora ou pressionar Esc
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsSolutionsOpen(false);
+    const onClick = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) setSolutionsOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSolutionsOpen(false);
+        setMobileOpen(false);
       }
     };
-
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
+    document.addEventListener("mousedown", onClick);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onClick);
+      document.removeEventListener("keydown", onKey);
+    };
   }, []);
 
-  const solutions = [
-    { name: 'Heimdall', desc: 'Plataforma de analíticos de IA.', path: '/heimdall' },
-    { name: 'Zeus Vision', desc: 'Gravação em nuvem ou local.', path: '/zeus-vision' },
-    { name: 'Toque Toque', desc: 'Interfone inteligente.', path: '/toque-toque' },
-  ];
+  // Trava a rolagem com o menu mobile aberto
+  useEffect(() => {
+    document.body.style.overflow = mobileOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [mobileOpen]);
+
+  const linkClass =
+    "rounded-full px-4 py-2 text-sm font-medium text-slate-300 transition-colors hover:bg-white/[0.06] hover:text-white";
 
   return (
-    <header 
-      className={`fixed top-0 left-0 w-full z-50 transition-all duration-300 ${
-        isScrolled 
-          ? 'bg-zionsDark border-b border-zionsBlue py-4' 
-          : 'bg-transparent border-b border-zionsCyan/10 py-6'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Logo Section */}
-        <Link href="/" className="flex items-center gap-3 group focus:outline-none">
-          <LogoIcon />
-          
+    <header className="fixed inset-x-0 top-0 z-50 px-4 pt-4 md:px-6">
+      <div
+        className={cn(
+          "mx-auto flex max-w-7xl items-center justify-between rounded-full border px-4 py-2.5 transition-all duration-500 md:px-5",
+          scrolled || mobileOpen
+            ? "border-white/[0.08] bg-navy-950/70 shadow-[0_10px_40px_-15px_rgb(0_0_0/0.6)] backdrop-blur-xl"
+            : "border-transparent bg-transparent",
+        )}
+      >
+        <Link href="/" aria-label="Zions Vision, página inicial" className="flex shrink-0 items-center rounded-lg">
+          <Image src="/assets/images/zions-logo.png" alt="Zions Vision" width={112} height={50} loading="eager" />
         </Link>
 
-        {/* Desktop Navigation */}
-        <nav className="hidden lg:flex items-center gap-8">
-          <Link 
-            href="/"
-            className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan transition-colors"
-          >
-            INÍCIO
-          </Link>
-          
-          {/* Solutions Dropdown Menu */}
-          <div 
+        {/* Navegação desktop */}
+        <nav aria-label="Principal" className="hidden items-center gap-1 lg:flex">
+          <div
             ref={dropdownRef}
-            className="relative group"
-            onMouseEnter={() => setIsSolutionsOpen(true)}
-            onMouseLeave={() => setIsSolutionsOpen(false)}
+            className="relative"
+            onMouseEnter={() => setSolutionsOpen(true)}
+            onMouseLeave={() => setSolutionsOpen(false)}
           >
-            <button 
-              className="flex items-center gap-1 font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan transition-colors focus:outline-none cursor-pointer"
-              onClick={(e) => {
-                e.stopPropagation();
-                setIsSolutionsOpen(!isSolutionsOpen);
-              }}
-              aria-expanded={isSolutionsOpen}
+            <button
+              type="button"
+              className={cn(linkClass, "flex cursor-pointer items-center gap-1.5", solutionsOpen && "bg-white/[0.06] text-white")}
+              aria-expanded={solutionsOpen}
+              aria-haspopup="true"
+              onClick={() => setSolutionsOpen((v) => !v)}
             >
-              SOLUÇÕES
-              <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform duration-300 ${isSolutionsOpen ? 'rotate-180 text-zionsCyan' : 'group-hover:rotate-180 group-hover:text-zionsCyan'}`} />
+              Soluções
+              <ChevronDown className={cn("size-4 transition-transform duration-300", solutionsOpen && "rotate-180")} />
             </button>
 
-            {/* Dropdown Box (Cybernetic style: bg-zionsDark, border-zionsCyan/30, shadow-cyan-glow) */}
-            <div 
-              className={`absolute left-0 top-full pt-3 w-80 transition-all duration-300 transform opacity-0 invisible translate-y-2 pointer-events-none group-hover:opacity-100 group-hover:visible group-hover:translate-y-0 group-hover:pointer-events-auto ${
-                isSolutionsOpen ? '!opacity-100 !visible !translate-y-0 !pointer-events-auto' : ''
-              }`}
-            >
-              <div className="bg-zionsDark border border-zionsCyan/30 shadow-cyan-glow p-4">
-                <div className="grid gap-4">
-                  {solutions.map((item, idx) => (
-                    <Link 
-                      key={idx} 
-                      href={item.path}
-                      className="group/item flex flex-col p-2 hover:bg-zionsCyan/5 border border-transparent hover:border-zionsCyan/20 transition-all"
-                    >
-                      <span className="font-mono text-xs font-bold text-slate-200 group-hover/item:text-zionsCyan transition-colors">
-                        {item.name}
-                      </span>
-                      <span className="text-[10px] text-slate-500 mt-1">
-                        {item.desc}
-                      </span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <AnimatePresence>
+              {solutionsOpen && (
+                <motion.div
+                  initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                  transition={{ duration: 0.2, ease: "easeOut" }}
+                  className="absolute left-1/2 top-full w-80 -translate-x-1/2 pt-3"
+                >
+                  <div className="rounded-3xl border border-white/[0.08] bg-navy-900/90 p-2 shadow-2xl backdrop-blur-xl">
+                    {SOLUTIONS.map((item) =>
+                      item.href ? (
+                        <Link
+                          key={item.name}
+                          href={item.href}
+                          onClick={() => setSolutionsOpen(false)}
+                          className="group flex items-start justify-between gap-3 rounded-2xl p-4 transition-colors hover:bg-white/[0.05]"
+                        >
+                          <span className="flex flex-col gap-1">
+                            <span className="text-sm font-semibold text-white">{item.name}</span>
+                            <span className="text-sm text-slate-400">{item.description}</span>
+                          </span>
+                          <ArrowUpRight className="size-4 shrink-0 text-slate-500 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-300" />
+                        </Link>
+                      ) : (
+                        <div key={item.name} className="flex items-start justify-between gap-3 rounded-2xl p-4 opacity-70">
+                          <span className="flex flex-col gap-1">
+                            <span className="text-sm font-semibold text-white">{item.name}</span>
+                            <span className="text-sm text-slate-400">{item.description}</span>
+                          </span>
+                          <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs text-slate-300">Em breve</span>
+                        </div>
+                      ),
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
-          <Link 
-            href="/areas-atuacao" 
-            className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan transition-colors"
-          >
-            ÁREAS DE ATUAÇÃO
-          </Link>
-          
-          <Link 
-            href="/sobre-zions" 
-            className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan transition-colors"
-          >
-            SOBRE A ZIONS
-          </Link>
-          
-          <Link 
-            href="/conteudo" 
-            className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan transition-colors"
-          >
-            CONTEÚDO
-          </Link>
+          {NAV_LINKS.map((link) => (
+            <Link key={link.href} href={link.href} className={linkClass}>
+              {link.label}
+            </Link>
+          ))}
         </nav>
 
-        {/* Desktop CTA */}
         <div className="hidden lg:block">
-          <Button variant="solid" size="sm">
-            AGENDAR DEMO
-          </Button>
+          <ButtonLink href={SITE.demoUrl} size="sm">
+            Agendar demo
+          </ButtonLink>
         </div>
 
-        {/* Mobile Hamburger Trigger */}
-        <button 
-          className="lg:hidden text-slate-300 hover:text-zionsCyan focus:outline-none cursor-pointer"
-          onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          aria-label="Toggle navigation menu"
+        <button
+          type="button"
+          className="grid size-10 cursor-pointer place-items-center rounded-full text-slate-200 transition-colors hover:bg-white/[0.08] lg:hidden"
+          onClick={() => setMobileOpen((v) => !v)}
+          aria-label={mobileOpen ? "Fechar menu" : "Abrir menu"}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-menu"
         >
-          <MenuIcon isOpen={isMobileMenuOpen} />
+          {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
         </button>
       </div>
 
-      {/* Mobile Navigation Drawer (Solid design, no fuzzy glass effects) */}
-      {isMobileMenuOpen && (
-        <div className="lg:hidden absolute top-full left-0 w-full bg-zionsDark border-b border-zionsBlue shadow-2xl py-6 px-8 animate-fade-in">
-          <nav className="flex flex-col gap-5">
-            <Link 
-              href="/"    
-              className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan py-1 border-b border-zionsBlue/30"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              HOME
-            </Link>
-            
-            <div className="flex flex-col gap-2">
-              <button 
-                className="flex items-center justify-between font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan py-1 border-b border-zionsBlue/30 text-left"
-                onClick={() => setIsSolutionsOpen(!isSolutionsOpen)}
-              >
-                <span>SOLUÇÕES</span>
-                <ChevronDownIcon className={`w-3.5 h-3.5 transition-transform ${isSolutionsOpen ? 'rotate-180 text-zionsCyan' : ''}`} />
-              </button>
-              
-              {isSolutionsOpen && (
-                <div className="pl-4 flex flex-col gap-3 mt-1 border-l border-zionsBlue">
-                  {solutions.map((item, idx) => (
-                    <Link
-                      key={idx}
-                      href={`/solucoes#${idx}`}
-                      className="font-mono text-[11px] text-slate-400 hover:text-zionsCyan"
-                      onClick={() => setIsMobileMenuOpen(false)}
-                    >
-                      {item.name}
-                    </Link>
-                  ))}
+      {/* Menu mobile */}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Menu mobile"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.2 }}
+            className="mx-auto mt-2 max-w-7xl rounded-3xl border border-white/[0.08] bg-navy-900/95 p-3 shadow-2xl backdrop-blur-xl lg:hidden"
+          >
+            <p className="px-4 pb-1 pt-3 text-xs font-medium text-slate-500">Soluções</p>
+            {SOLUTIONS.map((item) =>
+              item.href ? (
+                <Link
+                  key={item.name}
+                  href={item.href}
+                  onClick={() => setMobileOpen(false)}
+                  className="flex flex-col rounded-2xl px-4 py-3 transition-colors hover:bg-white/[0.05]"
+                >
+                  <span className="font-medium text-white">{item.name}</span>
+                  <span className="text-sm text-slate-400">{item.description}</span>
+                </Link>
+              ) : (
+                <div key={item.name} className="flex items-center justify-between rounded-2xl px-4 py-3 opacity-70">
+                  <span className="font-medium text-white">{item.name}</span>
+                  <span className="rounded-full bg-white/[0.06] px-2.5 py-0.5 text-xs text-slate-300">Em breve</span>
                 </div>
-              )}
-            </div>
+              ),
+            )}
 
-            <Link 
-              href="/areas-atuacao" 
-              className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan py-1 border-b border-zionsBlue/30"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              ÁREAS DE ATUAÇÃO
-            </Link >
-            
-            <Link 
-              href="/sobre-zions" 
-              className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan py-1 border-b border-zionsBlue/30"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              SOBRE A ZIONS
-            </Link >
-            
-            <Link 
-              href="/conteudo" 
-              className="font-mono text-xs font-semibold tracking-wider text-slate-300 hover:text-zionsCyan py-1 border-b border-zionsBlue/30"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              CONTEÚDO
-            </Link >
+            <div className="my-2 h-px bg-white/[0.06]" />
 
-            <div className="pt-4">
-              <Button variant="solid" size="md" fullWidth>
-                AGENDAR DEMO
-              </Button>
+            {NAV_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                onClick={() => setMobileOpen(false)}
+                className="block rounded-2xl px-4 py-3 font-medium text-slate-200 transition-colors hover:bg-white/[0.05]"
+              >
+                {link.label}
+              </Link>
+            ))}
+
+            <div className="p-2 pt-3">
+              <ButtonLink href={SITE.demoUrl} fullWidth>
+                Agendar demonstração
+              </ButtonLink>
             </div>
-          </nav>
-        </div>
-      )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 };

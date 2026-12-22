@@ -1,73 +1,117 @@
 @import "tailwindcss";
 
-:root {
-  --background: #020512; /* Space Dark Background */
-  --foreground: #f8fafc; /* Near White Text */
-}
-
+/*
+ * Zions Vision design tokens
+ * Paleta extraída da identidade oficial (zionsvision.com):
+ *   navy   #001632 / #000725  → fundos
+ *   royal  #194BF3 / #255CFF  → cor principal
+ *   yellow #FFD700            → somente CTA principal
+ */
 @theme {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  
-  /* Brand Zions Vision Colors */
-  --color-zionsDark: #020512;
-  --color-zionsBlue: #081229;
-  --color-zionsElectric: #0066ff;
-  --color-zionsCyan: #00f0ff;
-  --color-zionsYellow: #ffd000;
-  --color-zionsYellowHover: #ffdf40;
-  --color-zionsGreen: #00ff66;
-  --color-zionsRed: #ff3b30;
-  --color-nvidiaGreen: #76b900;
-  --color-hyundaiBlue: #002c5f;
-  --color-lgRuby: #a50034;
+  /* Navy: superfícies */
+  --color-navy-950: #000725;
+  --color-navy-900: #001632;
+  --color-navy-850: #021b3d;
+  --color-navy-800: #06234b;
+  --color-navy-700: #0c2f61;
 
-  /* Marquee Animation */
-  --animate-marquee: marquee 20s linear infinite;
+  /* Royal blue: cor principal da marca */
+  --color-brand-200: #c3d3ff;
+  --color-brand-300: #93afff;
+  --color-brand-400: #5f87ff;
+  --color-brand-500: #255cff;
+  --color-brand-600: #194bf3;
+  --color-brand-700: #1238c2;
+
+  /* Amarelo: destaque de conversão */
+  --color-accent: #ffd700;
+  --color-accent-hover: #ffe24d;
+
+  /* Raios e sombras */
+  --radius-4xl: 2rem;
+  --shadow-glow: 0 0 0 1px rgb(37 92 255 / 0.25), 0 20px 60px -20px rgb(37 92 255 / 0.45);
+  --shadow-accent: 0 10px 40px -10px rgb(255 215 0 / 0.55);
+
+  /* Animações */
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
+  --animate-aurora: aurora 18s ease-in-out infinite alternate;
+
   @keyframes marquee {
-    0% { transform: translateX(0); }
-    100% { transform: translateX(-50%); }
+    from { transform: translateX(0); }
+    to { transform: translateX(calc(-50% - var(--marquee-gap, 3rem) / 2)); }
   }
 
-  /* Fonts */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-}
-
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  overflow-x: hidden;
-  /* Premium subtle selection colors */
-  selection-background-color: #00f0ff;
-  selection-color: #020512;
-}
-
-/* Base keyframe animations for high-tech transitions */
-@keyframes fadeInDown {
-  from {
-    opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  @keyframes aurora {
+    0% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(4%, -3%, 0) scale(1.08); }
+    100% { transform: translate3d(-3%, 4%, 0) scale(0.96); }
   }
 }
 
-@keyframes fadeIn {
-  from {
-    opacity: 0;
+/* Fontes carregadas via next/font no layout */
+@theme inline {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), var(--font-inter), ui-sans-serif, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 6rem;
   }
-  to {
-    opacity: 1;
+
+  body {
+    @apply bg-navy-950 font-sans text-slate-200 antialiased;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display text-balance text-white;
+  }
+
+  ::selection {
+    background-color: var(--color-brand-500);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand-400);
+    outline-offset: 3px;
+    border-radius: 0.5rem;
   }
 }
 
-.animate-fade-in-down {
-  animation: fadeInDown 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+/*
+ * Tema Zeus Vision: troca a cor da marca (azul royal → vermelho) e o fundo
+ * (navy → preto quente) dentro de .theme-zeus. Todos os utilitários brand-* e
+ * navy-* leem estas variáveis, então os componentes não precisam mudar.
+ */
+.theme-zeus {
+  --color-brand-200: #fecaca;
+  --color-brand-300: #fca5a5;
+  --color-brand-400: #f87171;
+  --color-brand-500: #ef4444;
+  --color-brand-600: #dc2626;
+  --color-brand-700: #b91c1c;
+
+  --color-navy-950: #0b0607;
+  --color-navy-900: #150b0d;
+  --color-navy-850: #1b0e11;
+  --color-navy-800: #241317;
+  --color-navy-700: #33191e;
+
 }
 
-.animate-fade-in {
-  animation: fadeIn 0.2s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+/* O Tailwind grava a cor de shadow-glow no CSS; aqui ela é trocada para o vermelho do Zeus */
+.theme-zeus .shadow-glow {
+  --tw-shadow-color: rgb(239 68 68 / 0.35);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,191 +1,120 @@
-'use client';
+"use client";
 
-import React, { useCallback } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import useEmblaCarousel from 'embla-carousel-react';
-import Autoplay from 'embla-carousel-autoplay';
-import { THEME } from '@/constants/theme';
-import { heimdallModules } from '@/data/heimdallModules';
-import { hexToRgba } from '@/utils/functions';
-
-
-// Tech corner accent for individual cards
-const CardCorner = ({ className = '' }: { className?: string }) => (
-  <div className={`absolute w-3 h-3 border-zionsCyan/30 transition-colors duration-300 group-hover:border-zionsCyan/80 z-20 ${className}`} />
-);
+import React, { useCallback, useEffect, useState } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import useEmblaCarousel from "embla-carousel-react";
+import Autoplay from "embla-carousel-autoplay";
+import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
+import { heimdallModules } from "@/data/heimdallModules";
+import { Section, SectionHeading } from "@/components/ui/Section";
+import { GlowCard } from "@/components/ui/GlowCard";
+import { ButtonLink } from "@/components/ui/Button";
+import { Reveal } from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
 export const AnalyticsGrid: React.FC = () => {
-  // Configure Embla Carousel with Autoplay and 2-slide scrolling jumps
-  const [emblaRef, emblaApi] = useEmblaCarousel(
-    { 
-      slidesToScroll: 1, 
-      loop: true,
-      align: 'start',
-    },
-    [Autoplay({ delay: 10000, stopOnInteraction: false })]
-  );
+  const pathname = usePathname();
+  const [emblaRef, emblaApi] = useEmblaCarousel({ loop: true, align: "start" }, [
+    Autoplay({ delay: 6000, stopOnInteraction: false, stopOnMouseEnter: true }),
+  ]);
+  const [selected, setSelected] = useState(0);
+  const [snaps, setSnaps] = useState<number[]>([]);
 
-  const scrollPrev = useCallback(() => {
-    if (emblaApi) emblaApi.scrollPrev();
+  useEffect(() => {
+    if (!emblaApi) return;
+    const onSelect = () => setSelected(emblaApi.selectedScrollSnap());
+    const onInit = () => {
+      setSnaps(emblaApi.scrollSnapList());
+      onSelect();
+    };
+    onInit();
+    emblaApi.on("select", onSelect).on("reInit", onInit);
+    return () => {
+      emblaApi.off("select", onSelect).off("reInit", onInit);
+    };
   }, [emblaApi]);
 
-  const scrollNext = useCallback(() => {
-    if (emblaApi) emblaApi.scrollNext();
-  }, [emblaApi]);
+  const scrollPrev = useCallback(() => emblaApi?.scrollPrev(), [emblaApi]);
+  const scrollNext = useCallback(() => emblaApi?.scrollNext(), [emblaApi]);
+
+  const navButton =
+    "grid size-11 cursor-pointer place-items-center rounded-full border border-white/10 bg-white/[0.04] text-slate-200 transition-all hover:border-brand-400/40 hover:bg-brand-500 hover:text-white";
 
   return (
-    <section className="relative w-full bg-zionsDark py-24 select-text">
-      {/* Background Cyber Tech Grid Lines */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.02)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.02)} 1px, transparent 1px)
-          `,
-          backgroundSize: '60px 60px',
-        }}
-      />
-      <div className="absolute inset-x-0 top-0 h-24 bg-gradient-to-b from-zionsDark to-transparent pointer-events-none z-0" />
-      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-zionsDark to-transparent pointer-events-none z-0" />
-
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
-        {/* SECTION HEADER */}
-        <div className="flex flex-col items-start mb-16 max-w-3xl">
-          {/* Badge Tag */}
-          <div className="mb-4 flex items-center gap-3">
-            <span className="px-3.5 py-1.5 font-mono text-[10px] font-black tracking-[0.2em] bg-zionsYellow text-zionsDark inline-block uppercase shadow-yellow-glow">
-              Nossos analíticos de IA
-            </span>
-            <div className="h-[1px] w-12 bg-zionsCyan/40" />
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4 leading-tight">
-            Módulos de <span className="text-transparent bg-clip-text bg-gradient-to-r from-white to-zionsCyan">Analíticos Heimdall</span>
-          </h2>
-          <p className="text-slate-400 font-sans font-light leading-relaxed text-base sm:text-lg">
-            Nossos algoritmos de visão computacional de última geração processam imagens em tempo real com precisão. Navegue por nossa suíte completa de módulos inteligentes.
-          </p>
-        </div>
-
-        {/* CAROUSEL WRAPPER WITH SIDE BUTTONS */}
-        <div className="relative px-2 lg:px-6">
-          
-          {/* Embla Viewport container */}
-          <div className="overflow-hidden" ref={emblaRef}>
-            {/* Embla Slides Container */}
-            <div className="flex -mx-3">
-              {heimdallModules.map((item) => {
-                const isAtivo = item.status === 'ativo';
-
-                return (
-                  <div 
-                    key={item.id} 
-                    className="flex-[0_0_100%] sm:flex-[0_0_50%] md:flex-[0_0_33.333333%] lg:flex-[0_0_20%] px-3 min-w-0"
-                  >
-                    <Link
-                      href={`/heimdall/${item.id}`}
-                      className="bg-zionsBlue border border-zionsBlue hover:border-zionsCyan/50 hover:shadow-cyan-glow transition-all duration-300 relative group flex flex-col p-5 overflow-hidden h-full cursor-pointer select-none"
-                    >
-                      {/* HUD Deco Corners */}
-                      <CardCorner className="top-0 left-0 border-t border-l" />
-                      <CardCorner className="top-0 right-0 border-t border-r" />
-                      <CardCorner className="bottom-0 left-0 border-b border-l" />
-                      <CardCorner className="bottom-0 right-0 border-b border-r" />
-
-                      {/* CARD TOP IMAGE / SIMULATOR VIEWPORT */}
-                      <div className="relative w-full aspect-[5/3] bg-zionsDark border border-zionsBlue group-hover:border-zionsCyan/30 transition-colors duration-300 mb-5 flex items-center justify-center overflow-hidden">
-                        <Image
-                          src={item.imageUrl || '/images/fallback-analytic.jpg'}
-                          alt={item.title}
-                          fill
-                          sizes="(max-width: 640px) 100vw, (max-width: 768px) 50vw, (max-width: 1024px) 33vw, 20vw"
-                          className="object-cover transition-transform duration-500 group-hover:scale-105"
-                        />
-
-                        {/* HUD scanning overlay grids */}
-                        <div 
-                          className="absolute inset-0 opacity-15 pointer-events-none z-10"
-                          style={{
-                            backgroundImage: `
-                              linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.15)} 1px, transparent 1px),
-                              linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.15)} 1px, transparent 1px)
-                            `,
-                            backgroundSize: '10px 10px',
-                          }}
-                        />
-                        
-                        {/* HUD Viewport corner markers */}
-                        <div className="absolute top-1.5 left-1.5 w-1.5 h-1.5 border-t border-l border-zionsCyan/40 z-10" />
-                        <div className="absolute top-1.5 right-1.5 w-1.5 h-1.5 border-t border-r border-zionsCyan/40 z-10" />
-                        <div className="absolute bottom-1.5 left-1.5 w-1.5 h-1.5 border-b border-l border-zionsCyan/40 z-10" />
-                        <div className="absolute bottom-1.5 right-1.5 w-1.5 h-1.5 border-b border-r border-zionsCyan/40 z-10" />
-
-                        {/* Sub-label showing system status */}
-                        <div className="absolute bottom-1 right-2 font-mono text-[7px] text-zionsCyan/80 uppercase tracking-widest z-10 bg-zionsDark/95 border border-zionsBlue px-1 py-0.5">
-                          {isAtivo ? 'CAM // ACTIVE' : 'CAM // STANDBY'}
-                        </div>
-                      </div>
-
-                      {/* ANALYTIC TITLE */}
-                      <h3 className="text-white text-base font-bold font-mono tracking-wide uppercase mb-2 group-hover:text-zionsCyan transition-colors duration-300">
-                        {item.title}
-                      </h3>
-
-                      {/* ANALYTIC DESCRIPTION */}
-                      <p className="text-slate-400 text-xs font-sans font-light leading-relaxed mb-6 flex-1">
-                        {item.description}
-                      </p>
-
-                      {/* STATUS INDICATOR TAG (GREEN TECH OR RED STANDBY) */}
-                      <div className="flex items-center justify-between pt-4 border-t border-zionsDark/80 mt-auto">
-                        {isAtivo ? (
-                          <div className="flex items-center gap-1 border border-zionsGreen/30 bg-zionsGreen/5 px-2 py-0.5 rounded-sm text-zionsGreen text-[8px] font-mono tracking-wider font-semibold">
-                            <span className="w-1 h-1 rounded-full bg-zionsGreen animate-pulse" />
-                            ATIVADO
-                          </div>
-                        ) : (
-                          <div className="flex items-center gap-1 border border-zionsRed/30 bg-zionsRed/5 px-2 py-0.5 rounded-sm text-zionsRed text-[8px] font-mono tracking-wider font-semibold">
-                            <span className="w-1 h-1 rounded-full bg-zionsRed" />
-                            INATIVO
-                          </div>
-                        )}
-                      </div>
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* HUD Styled Navigation Controls */}
-          {/* Float Prev Button */}
-          <button 
-            onClick={scrollPrev}
-            className="absolute top-1/2 -left-2 lg:-left-6 -translate-y-1/2 bg-zionsBlue/95 border border-zionsCyan/30 hover:border-zionsCyan hover:bg-zionsCyan hover:text-zionsDark text-zionsCyan hover:shadow-cyan-glow transition-all duration-300 w-10 h-10 flex items-center justify-center rounded-none z-30 select-none cursor-pointer"
-            aria-label="Anterior"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
+    <Section className="overflow-hidden">
+      <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+        <Reveal>
+          <SectionHeading
+            align="left"
+            className="mb-0 md:mb-0"
+            title="Vá além das câmeras com mais de 30 analíticos"
+            description="Algoritmos de visão computacional que processam imagens em tempo real e oferecem uma visão 360º das áreas de segurança."
+          />
+        </Reveal>
+        <div className="flex shrink-0 items-center gap-3">
+          <button type="button" onClick={scrollPrev} className={navButton} aria-label="Analítico anterior">
+            <ChevronLeft className="size-5" />
           </button>
-
-          {/* Float Next Button */}
-          <button 
-            onClick={scrollNext}
-            className="absolute top-1/2 -right-2 lg:-right-6 -translate-y-1/2 bg-zionsBlue/95 border border-zionsCyan/30 hover:border-zionsCyan hover:bg-zionsCyan hover:text-zionsDark text-zionsCyan hover:shadow-cyan-glow transition-all duration-300 w-10 h-10 flex items-center justify-center rounded-none z-30 select-none cursor-pointer"
-            aria-label="Próximo"
-          >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2.5">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
+          <button type="button" onClick={scrollNext} className={navButton} aria-label="Próximo analítico">
+            <ChevronRight className="size-5" />
           </button>
-
         </div>
-
       </div>
-    </section>
+
+      <div className="mt-12 overflow-hidden" ref={emblaRef}>
+        <div className="-ml-5 flex touch-pan-y">
+          {heimdallModules.map((item) => (
+            <div
+              key={item.id}
+              className="min-w-0 flex-[0_0_85%] pl-5 sm:flex-[0_0_50%] lg:flex-[0_0_33.333%] xl:flex-[0_0_25%]"
+            >
+              <GlowCard className="flex h-full flex-col p-3">
+                <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-navy-900">
+                  {item.imageUrl && (
+                    <Image
+                      src={item.imageUrl}
+                      alt={item.title}
+                      fill
+                      sizes="(max-width: 640px) 85vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                      className="object-cover transition-transform duration-700 group-hover/card:scale-105"
+                    />
+                  )}
+                </div>
+                <div className="flex flex-1 flex-col gap-2 px-3 pb-4 pt-5">
+                  <h3 className="text-lg font-semibold tracking-tight">{item.title}</h3>
+                  <p className="text-sm leading-relaxed text-slate-400">{item.description}</p>
+                </div>
+              </GlowCard>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-10 flex flex-col items-center justify-between gap-6 sm:flex-row">
+        <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Navegação do carrossel">
+          {snaps.map((_, i) => (
+            <button
+              key={i}
+              type="button"
+              role="tab"
+              aria-selected={i === selected}
+              aria-label={`Ir para o analítico ${i + 1}`}
+              onClick={() => emblaApi?.scrollTo(i)}
+              className={cn(
+                "h-1.5 cursor-pointer rounded-full transition-all duration-300",
+                i === selected ? "w-8 bg-brand-400" : "w-1.5 bg-white/20 hover:bg-white/40",
+              )}
+            />
+          ))}
+        </div>
+        {pathname !== "/heimdall" && (
+          <ButtonLink href="/heimdall" variant="outline">
+            Conhecer o Heimdall
+            <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
+          </ButtonLink>
+        )}
+      </div>
+    </Section>
   );
 };

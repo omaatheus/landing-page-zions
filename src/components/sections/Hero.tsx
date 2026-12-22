@@ -1,112 +1,88 @@
-'use client';
+"use client";
 
-import React from 'react';
-import { Button } from '../ui/Button';
-import { THEME } from '@/constants/theme';
-import { hexToRgba } from '@/utils/functions';
+import React from "react";
+import { motion, useReducedMotion } from "framer-motion";
+import { ArrowRight, Cpu, PlugZap, ShieldCheck, Sparkles } from "lucide-react";
+import { ButtonLink } from "@/components/ui/Button";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { SITE } from "@/constants/site";
 
-// Cybernetic Crosshair decoration for HUD aesthetics
-const TechCrosshair = ({ className = '' }: { className?: string }) => (
-  <svg 
-    className={`w-6 h-6 text-zionsCyan/40 absolute ${className}`} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="1"
-  >
-    <line x1="12" y1="2" x2="12" y2="22" />
-    <line x1="2" y1="12" x2="22" y2="12" />
-    <circle cx="12" cy="12" r="6" />
-  </svg>
-);
-
-// Cybernetic Corner Bracket decoration
-const TechCorner = ({ className = '' }: { className?: string }) => (
-  <div className={`w-8 h-8 border-zionsCyan/30 absolute ${className}`} />
-);
+const proofPoints = [
+  { icon: Sparkles, label: "Mais de 30 analíticos de IA" },
+  { icon: PlugZap, label: "Funciona com suas câmeras atuais" },
+  { icon: Cpu, label: "Tecnologia 100% brasileira" },
+  { icon: ShieldCheck, label: "Integrado a forças de segurança de diversos estados" },
+];
 
 export const Hero: React.FC = () => {
+  const reduce = useReducedMotion();
+  const fadeUp = (delay: number) => ({
+    initial: reduce ? false : { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
+    transition: { duration: 0.8, delay, ease: [0.21, 0.47, 0.32, 0.98] as const },
+  });
+
   return (
-    <section className="relative w-full min-h-screen flex items-center justify-center bg-zionsDark overflow-hidden pt-20">
-      
-      {/* 1. BACKGROUND VIDEO & FALLBACK GRID */}
-      {/* TODO: Place the video asset at /public/assets/videos/hero-bg.mp4 */}
+    <section className="relative isolate flex min-h-[100svh] w-full items-center overflow-hidden bg-navy-950 pb-16 pt-32">
+      {/* Vídeo institucional como textura de fundo, à direita */}
       <video
         autoPlay
         muted
         loop
         playsInline
-        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none opacity-100"
-        poster="/assets/images/hero-poster.jpg" // Fallback poster
+        preload="metadata"
+        poster="/assets/images/hero-poster.png"
+        aria-hidden
+        className="absolute inset-y-0 right-0 -z-20 h-full w-full object-cover opacity-40 [mask-image:linear-gradient(to_right,transparent_10%,black_70%)] lg:w-3/4"
       >
         <source src="/assets/videos/zions-video.mp4" type="video/mp4" />
       </video>
 
-      {/* Cybernetic Tech Fallback Grid (renders behind text, active whether video loads or not) */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-10"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.03)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.03)} 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-        }}
-      />
-      
-      {/* Radial depth overlay to blend the grid edges and ensure high legibility */}
-      <div className="absolute inset-0 bg-gradient-to-t from-zionsDark via-zionsDark/75 to-zionsDark/90 z-10 pointer-events-none" />
+      <AuroraBackground className="-z-10" />
 
-      {/* 2. HUD / GRAPHICAL OVERLAYS (Precise lines, solid accents, no fuzzy glass) */}
-      <div className="absolute inset-x-6 md:inset-x-12 top-28 bottom-12 border border-zionsBlue pointer-events-none z-20 hidden sm:block">
-        {/* Corners */}
-        <TechCorner className="top-0 left-0 border-t border-l border-zionsCyan/60" />
-        <TechCorner className="top-0 right-0 border-t border-r border-zionsCyan/60" />
-        <TechCorner className="bottom-0 left-0 border-b border-l border-zionsCyan/60" />
-        <TechCorner className="bottom-0 right-0 border-b border-r border-zionsCyan/60" />
+      {/* Transição suave para a próxima seção */}
+      <div aria-hidden className="absolute inset-x-0 bottom-0 -z-10 h-40 bg-gradient-to-b from-transparent to-navy-950" />
 
-        {/* Crosshairs & Scanning status */}
-        <TechCrosshair className="top-8 left-8" />
-        <TechCrosshair className="bottom-8 right-8" />
-      </div>
-
-      {/* 3. HERO CONTENT CONTAINER */}
-      <div className="max-w-7xl w-full mx-auto px-6 md:px-12 z-30 relative flex flex-col items-start text-left select-text">
-        <div className="max-w-3xl flex flex-col items-start">
-          
-          {/* Badge Tag */}
-          <div className="mb-6 flex items-center gap-3">
-            <span className="px-3.5 py-1.5 font-mono text-[10px] font-black tracking-[0.2em] bg-zionsYellow text-zionsDark inline-block uppercase shadow-yellow-glow">
-              BEYOND THE CAMERA
+      <div className="mx-auto w-full max-w-7xl px-6 md:px-10">
+        <div className="flex max-w-3xl flex-col items-start">
+          <motion.h1
+            {...fadeUp(0.1)}
+            className="text-[2.6rem] font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl"
+          >
+            Inteligência Artificial e Visão Computacional para{" "}
+            <span className="bg-gradient-to-r from-brand-300 to-brand-500 bg-clip-text text-transparent">
+              qualquer lugar.
             </span>
-            <div className="h-[1px] w-12 bg-zionsCyan/40 hidden xs:block" />
-            
-          </div>
+          </motion.h1>
 
-          {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-6 font-sans leading-[1.1]">
-            Inteligência Artificial e Visão Computacional para{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-zionsCyan">
-              Qualquer Lugar.
-            </span>
-          </h1>
-
-          {/* Subtitle / Paragraph */}
-          <p className="text-base sm:text-lg md:text-xl text-slate-350 leading-relaxed max-w-2xl mb-10 font-sans font-light">
+          <motion.p {...fadeUp(0.2)} className="mt-7 max-w-xl text-lg leading-relaxed text-slate-300 md:text-xl">
             Ative analíticos em suas câmeras ou NVR/DVRs em minutos, para detectar ameaças e coletar dados em tempo real.
-          </p>
+          </motion.p>
 
-          {/* Call to Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full sm:w-auto">
-            <Button variant="outline" size="lg" onClick={() => window.location.href = '#solucoes'}>
-              Explore nossas soluções
-            </Button>
-            <Button variant="solid" size="lg" onClick={() => window.location.href = '#contato'}>
-              Agendar Demonstração
-            </Button>
-          </div>
-
+          <motion.div {...fadeUp(0.3)} className="mt-10 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <ButtonLink href={SITE.demoUrl} size="lg">
+              Agendar demonstração
+              <ArrowRight className="size-4 transition-transform group-hover/btn:translate-x-0.5" />
+            </ButtonLink>
+            <ButtonLink href="#solucoes" variant="outline" size="lg">
+              Explorar soluções
+            </ButtonLink>
+          </motion.div>
         </div>
+
+        <motion.ul
+          {...fadeUp(0.45)}
+          className="mt-20 grid grid-cols-2 gap-x-6 gap-y-5 border-t border-white/[0.08] pt-8 md:grid-cols-4"
+        >
+          {proofPoints.map(({ icon: Icon, label }) => (
+            <li key={label} className="flex items-center gap-3 text-sm text-slate-300">
+              <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-500/10 text-brand-300 ring-1 ring-brand-400/20">
+                <Icon className="size-4" />
+              </span>
+              {label}
+            </li>
+          ))}
+        </motion.ul>
       </div>
     </section>
   );
