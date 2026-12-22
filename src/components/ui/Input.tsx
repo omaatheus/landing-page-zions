@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useId } from "react";
+import { cn } from "@/lib/utils";
 
 export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -9,73 +10,56 @@ export interface InputProps extends React.InputHTMLAttributes<HTMLInputElement> 
 }
 
 export const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ label, error, helperText, leftIcon, rightIcon, className = '', ...props }, ref) => {
+  ({ label, error, helperText, leftIcon, rightIcon, className, id, ...props }, ref) => {
+    const autoId = useId();
+    const inputId = id ?? autoId;
+    const hintId = `${inputId}-hint`;
+
     return (
-      <div className="flex flex-col w-full gap-1.5 select-text">
-        {/* Label block with cybernetic indicator */}
+      <div className="flex w-full flex-col gap-2">
         {label && (
-          <div className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 bg-zionsCyan rounded-none" />
-            <label className="font-mono text-[10px] tracking-wider uppercase text-zionsCyan font-semibold">
-              {label}
-            </label>
-          </div>
+          <label htmlFor={inputId} className="text-sm font-medium text-slate-300">
+            {label}
+          </label>
         )}
 
-        {/* Input Wrapper */}
-        <div className="relative w-full flex items-center">
-          {/* Cyber Corner Decos */}
-          <div className="absolute top-0 left-0 w-1.5 h-1.5 border-t border-l border-zionsCyan/20 pointer-events-none" />
-          <div className="absolute bottom-0 right-0 w-1.5 h-1.5 border-b border-r border-zionsCyan/20 pointer-events-none" />
-
-          {/* Left Icon Slot */}
+        <div className="relative flex w-full items-center">
           {leftIcon && (
-            <div className="absolute left-3.5 flex items-center justify-center text-slate-450 pointer-events-none z-10">
-              {leftIcon}
-            </div>
+            <div className="pointer-events-none absolute left-4 flex items-center text-slate-500">{leftIcon}</div>
           )}
 
-          {/* Core Input */}
           <input
             ref={ref}
-            className={`
-              w-full bg-zionsBlue/40 border text-white font-sans text-sm px-4 py-3 
-              focus:outline-none transition-all duration-250 select-text
-              ${leftIcon ? 'pl-10' : ''}
-              ${rightIcon ? 'pr-10' : ''}
-              ${error 
-                ? 'border-zionsRed focus:border-zionsRed focus:ring-1 focus:ring-zionsRed/20' 
-                : 'border-zionsCyan/20 focus:border-zionsCyan focus:ring-1 focus:ring-zionsCyan/35 hover:border-zionsCyan/40'
-              }
-              placeholder-slate-500
-              disabled:opacity-50 disabled:cursor-not-allowed
-              ${className}
-            `}
+            id={inputId}
+            aria-invalid={!!error}
+            aria-describedby={error || helperText ? hintId : undefined}
+            className={cn(
+              "h-12 w-full rounded-xl border bg-white/[0.04] px-4 text-sm text-white placeholder:text-slate-500 transition-colors duration-200 focus:outline-none disabled:cursor-not-allowed disabled:opacity-50",
+              error
+                ? "border-red-400/60 focus:border-red-400"
+                : "border-white/10 hover:border-white/20 focus:border-brand-400 focus:bg-white/[0.06]",
+              leftIcon && "pl-11",
+              rightIcon && "pr-11",
+              className,
+            )}
             {...props}
           />
 
-          {/* Right Icon Slot */}
-          {rightIcon && (
-            <div className="absolute right-3.5 flex items-center justify-center text-slate-450 z-10">
-              {rightIcon}
-            </div>
-          )}
+          {rightIcon && <div className="absolute right-4 flex items-center text-slate-500">{rightIcon}</div>}
         </div>
 
-        {/* Helper or Error message */}
         {error ? (
-          <span className="font-mono text-[9px] uppercase tracking-wide text-zionsRed flex items-center gap-1 mt-0.5">
-            <span className="inline-block w-1 h-1 bg-zionsRed rounded-full animate-pulse" />
+          <span id={hintId} className="text-xs text-red-300">
             {error}
           </span>
         ) : helperText ? (
-          <span className="font-mono text-[9px] uppercase tracking-wide text-slate-500 mt-0.5">
+          <span id={hintId} className="text-xs text-slate-500">
             {helperText}
           </span>
         ) : null}
       </div>
     );
-  }
+  },
 );
 
-Input.displayName = 'Input';
+Input.displayName = "Input";
