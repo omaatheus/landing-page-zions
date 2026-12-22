@@ -1,111 +1,91 @@
-'use client';
+import Image from "next/image";
+import { ArrowRight, BellRing, BrainCircuit, Cctv } from "lucide-react";
+import { AuroraBackground } from "@/components/ui/AuroraBackground";
+import { ButtonLink } from "@/components/ui/Button";
+import { Highlight } from "@/components/ui/Section";
+import { Reveal } from "@/components/ui/Reveal";
+import { SITE } from "@/constants/site";
 
-import React from 'react';
-import { Button } from '../../ui/Button';
-import { THEME } from '@/constants/theme';
-import { hexToRgba } from '@/utils/functions';
+const HIGHLIGHTS = [
+  { icon: BrainCircuit, label: "Mais de 30 analíticos de vídeo" },
+  { icon: Cctv, label: "Compatível com VMS, D-Guard e DVR" },
+  { icon: BellRing, label: "Alertas em tempo real" },
+];
 
-const TechCrosshair = ({ className = '' }: { className?: string }) => (
-  <svg 
-    className={`w-6 h-6 text-zionsCyan/30 absolute ${className}`} 
-    viewBox="0 0 24 24" 
-    fill="none" 
-    stroke="currentColor" 
-    strokeWidth="1"
-  >
-    <line x1="12" y1="2" x2="12" y2="22" />
-    <line x1="2" y1="12" x2="22" y2="12" />
-    <circle cx="12" cy="12" r="6" />
-  </svg>
-);
-
-const TechCorner = ({ className = '' }: { className?: string }) => (
-  <div className={`w-8 h-8 border-zionsCyan/20 absolute ${className}`} />
-);
-
-export const HeimdallHero: React.FC = () => {
-  const handleContact = () => {
-    if (typeof window !== 'undefined') {
-      window.location.href = '#contato';
-    }
-  };
-
-  const handleLearnMore = () => {
-    if (typeof window !== 'undefined') {
-      const el = document.getElementById('analiticos-grid');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
-      }
-    }
-  };
-
+export function HeimdallHero() {
   return (
-    <section className="relative w-full min-h-[75vh] flex items-center justify-center bg-transparent overflow-hidden pt-12 pb-16 select-text">
-      
-      {/* Cybernetic Tech Fallback Grid */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-10"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.02)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.02)} 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-        }}
+    <section className="relative isolate w-full overflow-hidden pb-20 pt-36 md:pb-28 md:pt-44">
+      <AuroraBackground />
+      {/* Transição suave para o fundo da página */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-b from-transparent to-navy-950"
       />
-      
-      {/* Radial depth overlay */}
-      <div className="absolute inset-0 bg-gradient-to-t from-zionsDark via-zionsDark/75 to-zionsDark/90 z-10 pointer-events-none" />
 
-      {/* HUD Frame Decoration */}
-      <div className="absolute inset-x-6 md:inset-x-12 top-20 bottom-6 border border-zionsBlue/40 pointer-events-none z-20 hidden sm:block">
-        <TechCorner className="top-0 left-0 border-t border-l border-zionsCyan/50" />
-        <TechCorner className="top-0 right-0 border-t border-r border-zionsCyan/50" />
-        <TechCorner className="bottom-0 left-0 border-b border-l border-zionsCyan/50" />
-        <TechCorner className="bottom-0 right-0 border-b border-r border-zionsCyan/50" />
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl items-center gap-14 px-6 md:px-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        {/* Texto */}
+        <div className="flex flex-col items-center text-center lg:items-start lg:text-left">
+          <Reveal delay={0.05}>
+            <h1 className="max-w-3xl text-4xl font-semibold leading-[1.05] tracking-tight text-white sm:text-5xl md:text-6xl">
+              Sua plataforma de <Highlight>analíticos de imagens</Highlight> inteligente.
+            </h1>
+          </Reveal>
 
-        <TechCrosshair className="top-8 left-8" />
-        <TechCrosshair className="bottom-8 right-8" />
-      </div>
+          <Reveal delay={0.1}>
+            <p className="mt-6 max-w-2xl text-base leading-relaxed text-slate-300 sm:text-lg">
+              Transforme suas câmeras comuns em guardiãs, sempre um passo à frente. A inteligência artificial mais
+              avançada e precisa que você já viu.
+            </p>
+          </Reveal>
 
-      <div className="max-w-7xl w-full mx-auto px-6 md:px-12 z-30 relative flex flex-col items-center text-center select-text">
-        <div className="max-w-4xl flex flex-col items-center">
-          
-          {/* Badge Tag */}
-          <div className="mb-6 flex items-center gap-3">
-            <div className="h-[1px] w-8 bg-zionsCyan/40 hidden xs:block" />
-            <span className="px-3.5 py-1.5 font-mono text-[10px] font-black tracking-[0.2em] bg-zionsYellow text-zionsDark inline-block uppercase shadow-yellow-glow">
-              Homologada pelos grandes players do mercado
-            </span>
-            <div className="h-[1px] w-8 bg-zionsCyan/40 hidden xs:block" />
-          </div>
+          <Reveal delay={0.15} className="mt-9 flex w-full flex-col gap-3 sm:w-auto sm:flex-row">
+            <ButtonLink href={SITE.demoUrl} variant="primary" size="lg">
+              Falar com especialista
+              <ArrowRight className="size-4 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
+            </ButtonLink>
+            <ButtonLink href="#analiticos-grid" variant="outline" size="lg">
+              Ver módulos de analíticos
+            </ButtonLink>
+          </Reveal>
 
-          {/* Heading */}
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold tracking-tight text-white mb-6 font-sans leading-[1.1] max-w-4xl">
-            Sua Plataforma de{' '}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-slate-100 to-zionsCyan">
-              Analíticos de Imagens
-            </span>{' '}
-            Inteligente.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-base sm:text-lg md:text-xl text-slate-350 leading-relaxed max-w-3xl mb-8 font-sans font-light">
-            Transforme suas câmeras comuns em guardiãs (sempre um passo à frente). A Inteligência artificial mais avançada e precisa que você já viu.
-          </p>
-
-          {/* Action Buttons */}
-          <div className="flex flex-col sm:flex-row items-center gap-4 w-full sm:w-auto">
-            <Button variant="solid" size="lg" onClick={handleContact}>
-              Falar com Especialista
-            </Button>
-            <Button variant="outline" size="lg" onClick={handleLearnMore}>
-              Ver Módulos de Analíticos
-            </Button>
-          </div>
-
+          <Reveal delay={0.2} className="mt-10 w-full">
+            <ul className="flex flex-wrap justify-center gap-2.5 lg:justify-start">
+              {HIGHLIGHTS.map(({ icon: Icon, label }) => (
+                <li
+                  key={label}
+                  className="inline-flex items-center gap-2 rounded-full border border-white/[0.08] bg-white/[0.04] px-3.5 py-1.5 text-sm text-slate-300 backdrop-blur-md"
+                >
+                  <Icon className="size-4 text-brand-300" aria-hidden />
+                  {label}
+                </li>
+              ))}
+            </ul>
+          </Reveal>
         </div>
+
+        {/* Marca Heimdall */}
+        <Reveal delay={0.1} className="relative mx-auto w-full max-w-[22rem] sm:max-w-md">
+          <div className="relative aspect-square">
+            <div
+              aria-hidden
+              className="absolute inset-[12%] rounded-full bg-brand-500/35 blur-[90px]"
+            />
+            <div
+              aria-hidden
+              className="absolute inset-[4%] rounded-full bg-gradient-to-b from-white/[0.07] to-white/[0.01] backdrop-blur-sm"
+            />
+            <Image
+              src="/assets/images/heimdall.png"
+              alt="Símbolo da plataforma Heimdall"
+              width={378}
+              height={385}
+              preload
+              sizes="(min-width: 1024px) 18rem, 14rem"
+              className="absolute left-1/2 top-1/2 w-[58%] -translate-x-1/2 -translate-y-1/2 drop-shadow-[0_20px_60px_rgb(37_92_255/0.45)]"
+            />
+          </div>
+        </Reveal>
       </div>
     </section>
   );
-};
+}
