@@ -1,142 +1,132 @@
-'use client';
+import React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
+import { NAV_LINKS, SITE, SOLUTIONS } from "@/constants/site";
 
-import React, { useState } from 'react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { THEME } from '@/constants/theme';
-import { hexToRgba } from '@/utils/functions';
+const socialIcons = {
+  linkedin: (
+    <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
+  ),
+  instagram: (
+    <path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.72 3.72 0 0 1-1.38-.9 3.72 3.72 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16zM12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63c-.79.3-1.46.72-2.12 1.38A5.86 5.86 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.3.79.72 1.46 1.38 2.12a5.86 5.86 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.86 5.86 0 0 0 2.12-1.38 5.86 5.86 0 0 0 1.38-2.12c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.86 5.86 0 0 0-1.38-2.12A5.86 5.86 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0zm0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88z" />
+  ),
+  youtube: (
+    <path d="M23.5 6.19a3.02 3.02 0 0 0-2.12-2.14C19.5 3.55 12 3.55 12 3.55s-7.5 0-9.38.5A3.02 3.02 0 0 0 .5 6.19C0 8.08 0 12 0 12s0 3.92.5 5.81a3.02 3.02 0 0 0 2.12 2.14c1.88.5 9.38.5 9.38.5s7.5 0 9.38-.5a3.02 3.02 0 0 0 2.12-2.14C24 15.92 24 12 24 12s0-3.92-.5-5.81zM9.55 15.57V8.43L15.82 12l-6.27 3.57z" />
+  ),
+};
 
+const socials = [
+  { key: "linkedin", label: "LinkedIn", href: SITE.social.linkedin },
+  { key: "instagram", label: "Instagram", href: SITE.social.instagram },
+  { key: "youtube", label: "YouTube", href: SITE.social.youtube },
+] as const;
+
+const headingClass = "mb-5 font-sans text-sm font-semibold text-white";
+const linkClass = "text-sm text-slate-400 transition-colors hover:text-white";
 
 export const Footer: React.FC = () => {
-  const [email, setEmail] = useState('');
-
-  const handleSubscribe = (e: React.FormEvent) => {
-    e.preventDefault();
-    // Newsletter registration logic
-    alert(`E-mail registrado: ${email}`);
-    setEmail('');
-  };
-
   return (
-    <footer className="relative w-full bg-zionsBlue border-t border-zionsCyan/15 select-text pt-20 pb-8 overflow-hidden">
-      {/* HUD background grid */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px),
-            linear-gradient(to bottom, ${hexToRgba(THEME.colors.zionsCyan, 0.01)} 1px, transparent 1px)
-          `,
-          backgroundSize: '30px 30px',
-        }}
+    <footer className="relative w-full border-t border-white/[0.06] bg-navy-950">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand-500/60 to-transparent"
       />
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
-        {/* FOUR COLUMN GRID */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 mb-16">
-          
-          {/* Column 1: Brand & Logo */}
-          <div className="lg:col-span-4 flex flex-col items-start text-left gap-5">
-            <Link href="/" className="inline-block focus:outline-none">
-              <Image 
-                src="/assets/images/zions-logo.png" 
-                alt="Zions Vision Logo" 
-                width={120} 
-                height={40} 
-                className="object-contain"
-              />
+      <div className="mx-auto max-w-7xl px-6 pb-10 pt-20 md:px-10">
+        <div className="grid grid-cols-1 gap-12 sm:grid-cols-2 lg:grid-cols-12">
+          <div className="flex flex-col items-start gap-6 sm:col-span-2 lg:col-span-4">
+            <Link href="/" aria-label="Zions Vision, página inicial" className="rounded-lg">
+              <Image src="/assets/images/zions-logo.png" alt="Zions Vision" width={128} height={58} />
             </Link>
-            <p className="text-slate-400 font-sans font-light text-xs leading-relaxed max-w-sm">
-              Estamos no caminho para uma segurança mais conectada, preditiva e inteligente. Utilizando visão computacional avançada para proteger patrimônios e vidas de forma ininterrupta.
-            </p>
+            <p className="max-w-sm text-sm leading-relaxed text-slate-400">{SITE.description}</p>
+            <ul className="flex gap-2">
+              {socials.map((s) => (
+                <li key={s.key}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={s.label}
+                    className="grid size-10 place-items-center rounded-full border border-white/10 text-slate-300 transition-all hover:border-brand-400/40 hover:bg-brand-500 hover:text-white"
+                  >
+                    <svg viewBox="0 0 24 24" className="size-4 fill-current" aria-hidden>
+                      {socialIcons[s.key]}
+                    </svg>
+                  </a>
+                </li>
+              ))}
+            </ul>
           </div>
 
-          {/* Column 2: Institutional links */}
-          <div className="lg:col-span-2 flex flex-col items-start text-left gap-4">
-            <h4 className="font-mono text-xs font-bold tracking-widest text-white uppercase border-b border-zionsCyan/20 pb-2 w-full">
-              INSTITUCIONAL
-            </h4>
-            <nav className="flex flex-col gap-2 font-mono text-[10px] text-slate-400">
-              <Link href="/sobre-zions" className="hover:text-zionsCyan transition-colors">SOBRE NÓS</Link>
-              <Link href="/conteudo" className="hover:text-zionsCyan transition-colors">CONTEÚDOS</Link>
-              <Link href="/contato" className="hover:text-zionsCyan transition-colors">FALE CONOSCO</Link>
-              <Link href="/privacidade" className="hover:text-zionsCyan transition-colors">POLÍTICA DE PRIVACIDADE</Link>
-            </nav>
-          </div>
+          <nav aria-label="Soluções" className="lg:col-span-2">
+            <h2 className={headingClass}>Soluções</h2>
+            <ul className="flex flex-col gap-3">
+              {SOLUTIONS.map((s) => (
+                <li key={s.name}>
+                  {s.href ? (
+                    <Link href={s.href} className={linkClass}>
+                      {s.name}
+                    </Link>
+                  ) : (
+                    <span className="text-sm text-slate-500">
+                      {s.name} <span className="text-xs">(em breve)</span>
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          {/* Column 3: Expertise Areas */}
-          <div className="lg:col-span-2 flex flex-col items-start text-left gap-4">
-            <h4 className="font-mono text-xs font-bold tracking-widest text-white uppercase border-b border-zionsCyan/20 pb-2 w-full">
-              SOLUÇÕES
-            </h4>
-            <nav className="flex flex-col gap-2 font-mono text-[10px] text-slate-400">
-              <Link href="/heimdall" className="hover:text-zionsCyan transition-colors">HEIMDALL</Link>
-              <Link href="/zeus-vision" className="hover:text-zionsCyan transition-colors">ZEUS VISION</Link>
-              <Link href="/toque-toque" className="hover:text-zionsCyan transition-colors">TOQUE TOQUE</Link>
-            </nav>
-          </div>
+          <nav aria-label="Institucional" className="lg:col-span-2">
+            <h2 className={headingClass}>Institucional</h2>
+            <ul className="flex flex-col gap-3">
+              {NAV_LINKS.map((l) => (
+                <li key={l.href}>
+                  <Link href={l.href} className={linkClass}>
+                    {l.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
 
-          <div className="lg:col-span-2 flex flex-col items-start text-left gap-4">
-            <h4 className="font-mono text-xs font-bold tracking-widest text-white uppercase border-b border-zionsCyan/20 pb-2 w-full">
-              NOTÍCIAS
-            </h4>
-            <nav className="flex flex-col gap-2 font-mono text-[10px] text-slate-400">
-              <Link href="/conteudo" className="hover:text-zionsCyan transition-colors">CONTEÚDOS</Link>
-            </nav>
-          </div>
-
-        </div>
-
-        {/* BOTTOM BAR: COPYRIGHT & SOCIAL ICONS */}
-        <div className="pt-8 border-t border-zionsCyan/10 flex flex-col md:flex-row items-center justify-between gap-4 font-mono text-[10px] text-slate-500">
-          <div>
-            © {new Date().getFullYear()} ZIONS VISION. TODOS OS DIREITOS RESERVADOS.
-          </div>
-
-          {/* Social Vector Icons styled in zionsYellow */}
-          <div className="flex items-center gap-5">
-            {/* LinkedIn */}
-            <a 
-              href="https://www.linkedin.com/company/zionsvision" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-zionsYellow hover:text-zionsYellowHover transition-colors hover:shadow-yellow-glow"
-              aria-label="LinkedIn"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.779-1.75-1.75s.784-1.75 1.75-1.75 1.75.779 1.75 1.75-.784 1.75-1.75 1.75zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/>
-              </svg>
-            </a>
-
-            {/* Instagram */}
-            <a 
-              href="https://www.instagram.com/zions.vision/" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-zionsYellow hover:text-zionsYellowHover transition-colors hover:shadow-yellow-glow"
-              aria-label="Instagram"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zm0-2c-3.259 0-3.667.014-4.947.072-4.358.2-6.78 2.618-6.98 6.98-.059 1.281-.073 1.689-.073 4.948 0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98 1.281.058 1.689.072 4.948.072 3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98-1.281-.059-1.69-.073-4.949-.073zm0 5.838c-3.403 0-6.162 2.759-6.162 6.162s2.759 6.163 6.162 6.163 6.162-2.759 6.162-6.163c0-3.403-2.759-6.162-6.162-6.162zm0 10.162c-2.209 0-4-1.79-4-4 0-2.209 1.791-4 4-4s4 1.791 4 4c0 2.21-1.791 4-4 4zm6.406-11.845c-.796 0-1.441.645-1.441 1.44s.645 1.44 1.441 1.44c.795 0 1.439-.645 1.439-1.44s-.644-1.44-1.439-1.44z"/>
-              </svg>
-            </a>
-
-            {/* YouTube */}
-            <a 
-              href="https://www.youtube.com/@zionsvision" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="text-zionsYellow hover:text-zionsYellowHover transition-colors hover:shadow-yellow-glow"
-              aria-label="YouTube"
-            >
-              <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
-                <path d="M23.498 6.163c-.272-1.015-1.078-1.821-2.093-2.093-1.847-.498-9.255-.498-9.255-.498s-7.407 0-9.255.498c-1.015.272-1.82 1.078-2.093 2.093-.5 1.846-.5 5.7-.5 5.7s0 3.855.5 5.714c.273 1.015 1.078 1.82 2.093 2.093 1.848.498 9.255.498 9.255.498s7.407 0 9.255-.498c1.015-.273 1.82-1.078 2.093-2.093.5-1.859.5-5.714.5-5.714s0-3.854-.5-5.714zm-14.248 9.537v-7.4l6.47 3.7-6.47 3.7z"/>
-              </svg>
-            </a>
+          <div className="sm:col-span-2 lg:col-span-4">
+            <h2 className={headingClass}>Contato</h2>
+            <ul className="flex flex-col gap-4 text-sm text-slate-400">
+              <li className="flex gap-3">
+                <MapPin className="mt-0.5 size-4 shrink-0 text-brand-300" />
+                {SITE.contact.address}
+              </li>
+              <li className="flex gap-3">
+                <Phone className="mt-0.5 size-4 shrink-0 text-brand-300" />
+                <a href={SITE.contact.phoneHref} className="transition-colors hover:text-white">
+                  {SITE.contact.phone}
+                </a>
+              </li>
+              <li className="flex gap-3">
+                <Mail className="mt-0.5 size-4 shrink-0 text-brand-300" />
+                <a href={`mailto:${SITE.contact.email}`} className="transition-colors hover:text-white">
+                  {SITE.contact.email}
+                </a>
+              </li>
+            </ul>
           </div>
         </div>
 
+        <div className="mt-16 flex flex-col items-center justify-between gap-4 border-t border-white/[0.06] pt-8 text-sm text-slate-500 md:flex-row">
+          <p>
+            © {new Date().getFullYear()} {SITE.name}. Todos os direitos reservados.
+          </p>
+          <a
+            href="https://zionsvision.com/politica-de-privacidade/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="transition-colors hover:text-white"
+          >
+            Política de privacidade
+          </a>
+        </div>
       </div>
     </footer>
   );
