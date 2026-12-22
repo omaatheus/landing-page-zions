@@ -1,109 +1,80 @@
-'use client';
+import React from "react";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { VERTICALS } from "@/constants/verticals";
+import { ButtonLink } from "@/components/ui/Button";
+import { Section, SectionHeading, Highlight } from "@/components/ui/Section";
+import { Reveal } from "@/components/ui/Reveal";
+import { cn } from "@/lib/utils";
 
-import React from 'react';
-import Image from 'next/image';
-import { Button } from '../ui/Button';
-import { THEME } from '@/constants/theme';
-
-import { ExpertiseItems as items } from '@/constants/expertise-areas';
+// Destaques da home: segmentos com foto (fonte única em constants/verticals.ts)
+const ITEMS = VERTICALS.filter((v) => v.featured && v.image).slice(0, 5);
 
 export const ExpertiseAreas: React.FC = () => {
-
   return (
-    <section id="areas-atuacao" className="relative w-full bg-zionsDark py-24 select-text">
-      {/* Background HUD accents */}
-      <div 
-        className="absolute inset-0 pointer-events-none z-0"
-        style={{
-          backgroundImage: `
-            linear-gradient(to right, rgba(0, 240, 255, 0.015) 1px, transparent 1px),
-            linear-gradient(to bottom, rgba(0, 240, 255, 0.015) 1px, transparent 1px)
-          `,
-          backgroundSize: '40px 40px',
-        }}
-      />
+    <Section id="areas">
+      <Reveal>
+        <SectionHeading
+          title={
+            <>
+              Descubra onde a Zions Vision <Highlight>faz a diferença</Highlight>
+            </>
+          }
+          description="Soluções completas, sob medida para cenários complexos. Transformamos câmeras comuns em sentinelas automatizadas."
+        />
+      </Reveal>
 
-      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
-        
-        {/* SECTION HEADER */}
-        <div className="flex flex-col items-center text-center mb-16 max-w-3xl mx-auto">
-          {/* Badge Tag */}
-          <div className="mb-4 flex items-center gap-3">
-            <div className="h-[1px] w-8 bg-zionsCyan/40" />
-            <span className="px-3.5 py-1.5 font-mono text-[10px] font-black tracking-[0.2em] bg-zionsYellow text-zionsDark inline-block uppercase shadow-yellow-glow">
-              ÁREAS DE ATUAÇÃO
-            </span>
-            <div className="h-[1px] w-8 bg-zionsCyan/40" />
-          </div>
-
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 font-sans">
-            Descubra onde a Zions Vision faz a diferença.
-          </h2>
-          <p className="text-slate-400 font-sans font-light leading-relaxed text-base sm:text-lg max-w-2xl">
-            Soluções completas sob medida para os cenários mais complexos. Transformamos suas câmeras comuns em sentinelas automatizadas.
-          </p>
-        </div>
-
-        {/* RESPONSIVE AUTO-FIT CSS GRID */}
-        <div className="grid gap-6 grid-cols-[repeat(auto-fit,minmax(320px,1fr))]">
-          {items.map((item) => (
-            <div 
-              key={item.id} 
-              className="group relative flex flex-col justify-end min-h-[380px] p-8 border border-zionsBlue hover:border-zionsCyan/50 transition-all duration-300 overflow-hidden bg-zionsBlue/20"
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-6">
+        {ITEMS.map((item, i) => (
+          <Reveal
+            key={item.id}
+            delay={i * 0.06}
+            className={cn(i < 2 ? "lg:col-span-3" : "lg:col-span-2", i === 4 && "md:col-span-2 lg:col-span-2")}
+          >
+            <Link
+              href={`/areas-de-atuacao#${item.id}`}
+              className="group relative isolate flex h-full min-h-[22rem] flex-col justify-end overflow-hidden rounded-3xl border border-white/[0.08] p-7 transition-colors duration-500 hover:border-brand-400/30 md:min-h-[26rem]"
             >
-              {/* Background Image with Dark Overlay */}
-              <div className="absolute inset-0 z-0">
+              {item.image && (
                 <Image
-                  src={item.imageUrl || '/images/fallback-analytic.jpg'}
-                  alt={item.title}
+                  src={item.image}
+                  alt=""
                   fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105 opacity-25 group-hover:opacity-40"
+                  sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 50vw"
+                  className="-z-20 object-cover transition-transform duration-700 group-hover:scale-105"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-zionsDark via-zionsDark/75 to-transparent z-10" />
-              </div>
+              )}
+              <div
+                aria-hidden
+                className="absolute inset-0 -z-10 bg-gradient-to-t from-navy-950 via-navy-950/70 to-navy-950/0 transition-colors duration-500 group-hover:via-navy-950/60"
+              />
 
-              {/* HUD Card Corner Brackets */}
-              <div className="absolute top-0 left-0 w-2.5 h-2.5 border-t border-l border-zionsCyan/40 group-hover:border-zionsCyan transition-colors duration-300 z-10" />
-              <div className="absolute top-0 right-0 w-2.5 h-2.5 border-t border-r border-zionsCyan/40 group-hover:border-zionsCyan transition-colors duration-300 z-10" />
-              <div className="absolute bottom-0 left-0 w-2.5 h-2.5 border-b border-l border-zionsCyan/40 group-hover:border-zionsCyan transition-colors duration-300 z-10" />
-              <div className="absolute bottom-0 right-0 w-2.5 h-2.5 border-b border-r border-zionsCyan/40 group-hover:border-zionsCyan transition-colors duration-300 z-10" />
+              <span className="mb-auto self-start rounded-full border border-white/15 bg-navy-950/50 px-3 py-1 text-xs font-medium text-slate-200 backdrop-blur-md">
+                {item.tag}
+              </span>
 
-              {/* Card Content */}
-              <div className="relative z-20 flex flex-col items-start gap-4">
-                {/* Category tag */}
-                <div className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 bg-zionsCyan rounded-full group-hover:animate-ping" />
-                  <span className="font-mono text-[9px] font-bold tracking-widest text-zionsCyan uppercase">
-                    {item.category}
-                  </span>
+              <div className="flex items-end justify-between gap-6">
+                <div className="flex max-w-md flex-col gap-2">
+                  <h3 className="text-2xl font-semibold tracking-tight">{item.name}</h3>
+                  <p className="text-sm leading-relaxed text-slate-300">{item.summary}</p>
                 </div>
-
-                {/* Title */}
-                <h3 className="text-xl font-bold font-sans text-white tracking-tight leading-snug group-hover:text-zionsCyan transition-colors duration-300">
-                  {item.title}
-                </h3>
-
-                {/* Description */}
-                <p className="text-slate-350 text-xs font-sans font-light leading-relaxed mb-2">
-                  {item.description}
-                </p>
-
-                {/* CTA Action button */}
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => window.location.href = `#contato`}
-                  className="mt-2 w-full sm:w-auto"
-                >
-                  Saiba Mais
-                </Button>
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/10 text-white backdrop-blur-md transition-all duration-300 group-hover:bg-accent group-hover:text-navy-950">
+                  <ArrowUpRight className="size-5" />
+                  <span className="sr-only">Ver detalhes de {item.name}</span>
+                </span>
               </div>
-
-            </div>
-          ))}
-        </div>
-
+            </Link>
+          </Reveal>
+        ))}
       </div>
-    </section>
+
+      <Reveal className="mt-10 flex justify-center">
+        <ButtonLink href="/areas-de-atuacao" variant="outline" size="lg">
+          Ver todas as áreas de atuação
+          <ArrowRight className="size-4 transition-transform duration-300 group-hover/btn:translate-x-0.5" />
+        </ButtonLink>
+      </Reveal>
+    </Section>
   );
 };
