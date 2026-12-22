@@ -1,45 +1,37 @@
 import { Navbar } from "@/components/layout/Navbar";
-import { Hero } from "@/components/sections/Hero";
-import { AnalyticsGrid } from "@/components/sections/AnalyticsGrid";
-import { HeimdallPresentation } from "@/components/sections/HeimdallPresentation";
-import { Partners } from "@/components/sections/Partners";
-import { HeimdallAdvantages } from "@/components/sections/HeimdallAdvantages";
-import { ExpertiseAreas } from "@/components/sections/ExpertiseAreas";
-import { BlogPreview } from "@/components/sections/BlogPreview";
 import { Footer } from "@/components/layout/Footer";
+import { Hero } from "@/components/sections/Hero";
+import { Partners } from "@/components/sections/Partners";
+import { HeimdallPresentation } from "@/components/sections/HeimdallPresentation";
+import { OccurrenceFlowSection } from "@/components/sections/OccurrenceFlow";
+import { AnalyticsGrid } from "@/components/sections/AnalyticsGrid";
+import { HeimdallAdvantages } from "@/components/sections/HeimdallAdvantages";
+import { Integrations } from "@/components/sections/Integrations";
+import { ExpertiseAreas } from "@/components/sections/ExpertiseAreas";
+import { About } from "@/components/sections/About";
+import { Partnership } from "@/components/sections/Partnership";
+import { FAQ } from "@/components/sections/FAQ";
+import { CTABanner } from "@/components/sections/CTABanner";
 
 export default function Home() {
   return (
     <>
-      {/* Floating high-tech Header */}
       <Navbar />
-      
-      {/* Main landing sections */}
       <main className="flex flex-col">
         <Hero />
-        
-        {/* Analytics Grid showcasing Heimdall features */}
-        <AnalyticsGrid />
-        
-        {/* Heimdall software presentation video */}
-        <HeimdallPresentation />
-        
-        {/* Homologated partners marquee scroll */}
         <Partners />
-        
-        {/* Heimdall Advantages Bento Grid */}
+        <HeimdallPresentation />
+        <OccurrenceFlowSection />
+        <AnalyticsGrid />
         <HeimdallAdvantages />
-
-        {/* Expertise areas grid */}
+        <Integrations />
         <ExpertiseAreas />
-        
-        {/* Tech articles slider 
-        <BlogPreview />*/}
+        <About />
+        <Partnership />
+        <FAQ />
+        <CTABanner />
       </main>
-
-      {/* Futuristic footer layout */}
       <Footer />
     </>
   );
 }
-
